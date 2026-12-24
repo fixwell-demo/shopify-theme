@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-sources" content="layout/theme.liquid sections/cart.liquid snippets/cart-line-item.liquid snippets/price.liquid snippets/demo-notice.liquid">
+    <title>Cart page fixture</title>
+    <!--theme:head-->
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <p class="demo-notice" role="note">Fictional company, demo data</p>
+    <main id="main" tabindex="-1">
+      <div class="shopify-section">
+        <div class="cart-page">
+          <h1>Cart</h1>
+          <form class="cart-page__form" action="/cart" method="post">
+            <ul class="cart-lines cart-page__lines" role="list" aria-label="Items in your cart">
+      <li class="cart-line" data-line-key="301:c">
+        <div class="cart-line__media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23d8d3c8'/%3E%3C/svg%3E" alt="" width="240" height="240" loading="lazy"></div>
+        <div class="cart-line__details">
+          <a class="cart-line__title" href="#part-1">Ceramic fuse 13 A (pack of 10)</a>
+          <p class="cart-line__meta">$4.20 each</p>
+        </div>
+        <div class="cart-line__actions">
+          <label class="visually-hidden" for="Quantity-page-1">Quantity of Ceramic fuse 13 A (pack of 10)</label>
+          <input class="field__input cart-line__quantity" id="Quantity-page-1" type="number" name="updates[]" value="2" min="0" step="1" inputmode="numeric">
+          <a class="button button--link cart-line__remove" href="/cart/change?id=301:c&amp;quantity=0">Remove<span class="visually-hidden">: Ceramic fuse 13 A (pack of 10)</span></a>
+          <span class="cart-line__total">
+            <span class="visually-hidden">Line total</span>
+            <span class="price"><span class="price__current">$8.40</span></span>
+          </span>
+        </div>
+      </li>
+      <li class="cart-line" data-line-key="101:a">
+        <div class="cart-line__media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23d8d3c8'/%3E%3C/svg%3E" alt="" width="240" height="240" loading="lazy"></div>
+        <div class="cart-line__details">
+          <a class="cart-line__title" href="#part-2">Quarter-turn tap valve 1/2 in</a>
+          <p class="cart-line__meta">Finish: Chrome</p>
+          <p class="cart-line__meta">$8.50 each</p>
+        </div>
+        <div class="cart-line__actions">
+          <label class="visually-hidden" for="Quantity-page-2">Quantity of Quarter-turn tap valve 1/2 in</label>
+          <input class="field__input cart-line__quantity" id="Quantity-page-2" type="number" name="updates[]" value="1" min="0" step="1" inputmode="numeric">
+          <a class="button button--link cart-line__remove" href="/cart/change?id=101:a&amp;quantity=0">Remove<span class="visually-hidden">: Quarter-turn tap valve 1/2 in</span></a>
+          <span class="cart-line__total">
+            <span class="visually-hidden">Line total</span>
+            <span class="price"><span class="price__current">$8.50</span></span>
+          </span>
+        </div>
+      </li>
+            </ul>
+            <div class="cart-page__summary">
+              <div class="field">
+                <label class="field__label" for="CartNote">Order note</label>
+                <textarea class="field__input" id="CartNote" name="note" rows="3"></textarea>
+              </div>
+              <p class="cart-page__subtotal"><span>Subtotal</span><span>$16.90</span></p>
+              <p class="cart-page__tax-note">Taxes and shipping are calculated at checkout.</p>
+              <button class="button button--secondary" type="submit" name="update">Update cart</button>
+              <button class="button button--primary" type="submit" name="checkout">Checkout</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+  </body>
+</html>

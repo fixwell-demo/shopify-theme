@@ -1,47 +1,235 @@
 {% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+  The collection page: storefront filters, sorting and the product grid.
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+  https://shopify.dev/docs/storefronts/themes/navigation-search/filtering/storefront-filtering/support-storefront-filtering
 {% endcomment %}
 
-<h1>{{ collection.title }}</h1>
+{%- liquid
+  assign filtering = false
+  if section.settings.enable_filtering and collection.filters != empty
+    assign filtering = true
+  endif
+  assign has_facets = false
+  if filtering or section.settings.enable_sorting
+    assign has_facets = true
+  endif
+-%}
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
-      </div>
-    {% endfor %}
-
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
+<div class="collection-header">
+  <h1>{{ collection.title | escape }}</h1>
+  {%- if collection.description != blank -%}
+    <div class="rte">{{ collection.description }}</div>
+  {%- endif -%}
 </div>
 
+<facet-filters class="facets-layout{% if has_facets %} facets-layout--sidebar{% endif %}" data-section-id="{{ section.id }}" data-collection-url="{{ collection.url | escape }}">
+  <div class="facets-layout__toolbar">
+    <p class="facets-layout__count" data-facets-region="count">
+      {{- 'collection.product_count' | t: count: collection.products_count -}}
+    </p>
+    {%- if has_facets -%}
+      <button
+        class="button button--secondary facets-layout__open"
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="FacetsDialog-{{ section.id }}"
+        data-facets-open
+        hidden
+      >
+        {% render 'icon', name: 'filter' %}
+        {{ 'collection.filter_and_sort' | t }}
+      </button>
+    {%- endif -%}
+  </div>
+
+  {%- if has_facets -%}
+    {%- comment -%}
+      There is one form. It is rendered in the sidebar, so it works without JavaScript, and the
+      element moves it into the dialog below 990px. A dialog shown inline on desktop would be
+      announced as a dialog, so the sidebar is a plain container.
+    {%- endcomment -%}
+    <div class="facets-layout__sidebar" data-facets-sidebar>
+      {% render 'facets',
+        results: collection,
+        enable_filtering: section.settings.enable_filtering,
+        enable_sorting: section.settings.enable_sorting
+      %}
+    </div>
+
+    <dialog
+      class="drawer drawer--left"
+      id="FacetsDialog-{{ section.id }}"
+      aria-labelledby="FacetsTitle-{{ section.id }}"
+      scroll-lock
+      data-facets-dialog
+    >
+      <div class="drawer__header">
+        <h2 id="FacetsTitle-{{ section.id }}">{{ 'collection.filter_and_sort' | t }}</h2>
+        <button class="button button--icon" type="button" data-facets-close>
+          {% render 'icon', name: 'close' %}
+          <span class="visually-hidden">{{ 'collection.close' | t }}</span>
+        </button>
+      </div>
+      <div class="drawer__body" data-facets-slot></div>
+      <div class="drawer__footer">
+        <button class="button button--primary facets-layout__show" type="button" data-facets-close>
+          <span data-facets-region="show" aria-live="polite">
+            {{- 'collection.show_products' | t: count: collection.products_count -}}
+          </span>
+        </button>
+      </div>
+    </dialog>
+  {%- endif -%}
+
+  <div class="facets-layout__results">
+    <div data-facets-region="active">
+      {%- if section.settings.enable_filtering -%}
+        {% render 'active-facets', results: collection %}
+      {%- endif -%}
+    </div>
+
+    <div class="facets-layout__grid" data-facets-region="grid" tabindex="-1">
+      {%- paginate collection.products by section.settings.products_per_page -%}
+        <h2 class="visually-hidden">{{ 'collection.products' | t }}</h2>
+        {%- if collection.products_count > 0 -%}
+          <ul class="product-grid" role="list">
+            {%- for product in collection.products -%}
+              <li>
+                {%- if forloop.index <= 2 -%}
+                  {% render 'product-card', product: product, loading: 'eager' %}
+                {%- else -%}
+                  {% render 'product-card', product: product %}
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+          {% render 'pagination', paginate: paginate %}
+        {%- else -%}
+          <div class="facets-layout__empty">
+            {%- if collection.all_products_count > 0 -%}
+              <p>{{ 'collection.no_matches' | t }}</p>
+              <a
+                class="button button--secondary"
+                href="{{ collection.url | escape }}{% if collection.sort_by != blank %}{% if collection.url contains '?' %}&amp;{% else %}?{% endif %}sort_by={{ collection.sort_by | url_encode }}{% endif %}"
+              >
+                {{- 'collection.clear_all' | t -}}
+              </a>
+            {%- else -%}
+              <p>{{ 'collection.empty' | t }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </div>
+</facet-filters>
+
+<script src="{{ 'facet-filters.js' | asset_url }}" type="module"></script>
+
 {% stylesheet %}
-  .collection-products {
+  .collection-header {
+    margin-block: var(--space-8) var(--space-6);
+  }
+
+  .collection-header .rte {
+    max-width: 65ch;
+    margin-block-start: var(--space-3);
+    color: var(--color-muted);
+  }
+
+  .facets-layout {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-4);
+    margin-block-end: var(--space-12);
+  }
+
+  .facets-layout__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .facets-layout__count {
+    color: var(--color-muted);
+  }
+
+  .facets-layout__show {
+    width: 100%;
+  }
+
+  .facets-layout__grid[aria-busy='true'] {
+    opacity: .55;
+  }
+
+  .facets-layout__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+  }
+
+  /* Keeps the inline form from flashing before the script moves it into the dialog. */
+  @media (scripting: enabled) and (max-width: 989.98px) {
+    .facets-layout__sidebar {
+      display: none;
+    }
+  }
+
+  @media (min-width: 990px) {
+    .facets-layout--sidebar {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      column-gap: var(--space-8);
+    }
+
+    .facets-layout__toolbar {
+      grid-column: 1 / -1;
+    }
+
+    .facets-layout__open {
+      display: none;
+    }
+
+    .facets-layout__sidebar {
+      align-self: start;
+    }
+
+    .facets-layout--sidebar .product-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.collection",
-  "settings": []
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "t:collection.products_per_page",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "t:collection.enable_filtering",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "t:collection.enable_sorting",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

@@ -1,0 +1,92 @@
+{% doc %}
+  Removable chips for the active filters, and a link that clears them all but keeps the sort order.
+  Renders nothing when no filter is active.
+
+  @param {collection} results - The collection whose active filters are listed
+
+  @example
+  {% render 'active-facets', results: collection %}
+{% enddoc %}
+
+{%- capture chips -%}
+  {%- for filter in results.filters -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+        <li>
+          <a class="active-facets__chip" href="{{ filter.url_to_remove | escape }}">
+            <span class="visually-hidden">{{ 'collection.remove_filter' | t }}</span>
+            <span>
+              {{- filter.label | escape }}: {{ filter.min_value.value | default: 0 | money }} –
+              {{ filter.max_value.value | default: filter.range_max | money -}}
+            </span>
+            {% render 'icon', name: 'close' %}
+          </a>
+        </li>
+      {%- endif -%}
+    {%- else -%}
+      {%- for value in filter.active_values -%}
+        <li>
+          <a class="active-facets__chip" href="{{ value.url_to_remove | escape }}">
+            <span class="visually-hidden">{{ 'collection.remove_filter' | t }}</span>
+            <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+            {% render 'icon', name: 'close' %}
+          </a>
+        </li>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if chips != blank -%}
+  <div class="active-facets">
+    <ul class="active-facets__list" role="list" aria-label="{{ 'collection.active_filters' | t | escape }}">
+      {{ chips }}
+    </ul>
+    <a
+      class="button button--link"
+      href="{{ results.url | escape }}{% if results.sort_by != blank %}{% if results.url contains '?' %}&amp;{% else %}?{% endif %}sort_by={{ results.sort_by | url_encode }}{% endif %}"
+    >
+      {{- 'collection.clear_all' | t -}}
+    </a>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .active-facets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block-end: var(--space-4);
+  }
+
+  .active-facets__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .active-facets__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .active-facets__chip:hover {
+    border-color: var(--color-accent);
+  }
+
+  .active-facets__chip .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+{% endstylesheet %}

@@ -1,0 +1,155 @@
+{% comment %}
+  The cart drawer, rendered on every page by the layout. The script re-renders the dialog's
+  contents from this section's HTML after each cart change (bundled section rendering).
+
+  https://shopify.dev/docs/api/ajax/reference/cart
+{% endcomment %}
+
+<cart-drawer
+  data-item-count="{{ cart.item_count }}"
+  data-toggle-label="{{ 'cart.toggle_label' | t: count: cart.item_count }}"
+  data-announcement="{{ 'cart.updated' | t: count: cart.item_count }}"
+  data-error-message="{{ 'cart.error' | t }}"
+>
+  <dialog class="drawer cart-drawer" aria-labelledby="CartDrawerTitle" scroll-lock>
+    <div class="cart-drawer__content" data-cart-drawer-content>
+      <div class="drawer__header">
+        <h2 class="cart-drawer__title" id="CartDrawerTitle" tabindex="-1">
+          {{ 'cart.title' | t }}
+          <span class="cart-drawer__count">({{ 'cart.item_count' | t: count: cart.item_count }})</span>
+        </h2>
+        <button class="button button--icon" type="button" aria-label="{{ 'cart.close' | t }}" data-cart-close>
+          {% render 'icon', name: 'close' %}
+        </button>
+      </div>
+
+      <p class="cart-drawer__error" role="alert" data-cart-drawer-error hidden></p>
+
+      <div class="drawer__body">
+        {%- if cart.item_count > 0 -%}
+          <ul class="cart-lines" role="list" aria-label="{{ 'cart.items_label' | t }}">
+            {%- for item in cart.items -%}
+              {% render 'cart-line-item', item: item, index: forloop.index %}
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <div class="cart-drawer__empty">
+            <p>
+              {%- if section.settings.empty_text != blank -%}
+                {{ section.settings.empty_text | escape }}
+              {%- else -%}
+                {{ 'cart.empty' | t }}
+              {%- endif -%}
+            </p>
+            <a class="button button--primary" href="{{ routes.all_products_collection_url }}">
+              {{- 'cart.continue' | t -}}
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="drawer__footer cart-drawer__footer">
+          <p class="cart-drawer__subtotal">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money }}</span>
+          </p>
+          {%- if section.settings.show_tax_note -%}
+            <p class="cart-drawer__note">{{ 'cart.tax_note' | t }}</p>
+          {%- endif -%}
+          <form action="{{ routes.cart_url }}" method="post">
+            <button class="button button--primary cart-drawer__checkout" type="submit" name="checkout">
+              {{- 'cart.checkout' | t -}}
+            </button>
+          </form>
+          <a class="button button--secondary" href="{{ routes.cart_url }}">{{ 'cart.view_cart' | t }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {% # Outside the re-rendered content: the page live region is inert while the dialog is open. %}
+    <p class="visually-hidden" aria-live="polite" data-cart-drawer-status></p>
+  </dialog>
+</cart-drawer>
+
+<script src="{{ 'cart-drawer.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .cart-drawer__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .cart-drawer__title {
+    font-size: var(--text-lg);
+  }
+
+  .cart-drawer__count {
+    color: var(--color-muted);
+    font-family: var(--font-body--family);
+    font-size: var(--text-sm);
+    font-weight: 400;
+  }
+
+  .cart-drawer__error {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--color-error);
+    color: var(--color-error);
+  }
+
+  .cart-drawer .drawer__body {
+    padding-block: 0;
+  }
+
+  .cart-drawer__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+  }
+
+  .cart-drawer__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .cart-drawer__subtotal {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .cart-drawer__note {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .cart-drawer__checkout {
+    width: 100%;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:cart.drawer_name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_tax_note",
+      "label": "t:cart.show_tax_note",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "t:cart.empty_text"
+    }
+  ]
+}
+{% endschema %}

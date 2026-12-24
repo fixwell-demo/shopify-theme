@@ -20,6 +20,12 @@
     {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
 
+    <link rel="stylesheet" href="{{ 'base.css' | asset_url }}" media="print" onload="this.media='all'">
+    <noscript>{{ 'base.css' | asset_url | stylesheet_tag }}</noscript>
+
+    {% # Must come before any module script %}
+    {% render 'importmap' %}
+
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
 
@@ -27,12 +33,19 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#main">{{ 'general.skip_to_content' | t }}</a>
+
     {% render 'demo-notice' %}
 
     {% sections 'header-group' %}
+    {% section 'cart-drawer' %}
 
-    {{ content_for_layout }}
+    <main id="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
+
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
   </body>
 </html>

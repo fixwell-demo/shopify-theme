@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-sources" content="layout/theme.liquid sections/cart-drawer.liquid sections/product.liquid snippets/cart-line-item.liquid snippets/cart-toggle.liquid snippets/sticky-add-to-cart.liquid">
+    <title>Cart drawer fixture</title>
+    <!--theme:head-->
+  </head>
+  <body>
+    <header class="shopify-section">
+      <div>
+        <a class="button button--icon cart-toggle" href="/cart" data-cart-toggle>
+          <svg class="icon icon--cart" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"/></svg>
+          <span class="visually-hidden" data-cart-toggle-label>Cart, 2 items</span>
+          <span class="badge cart-toggle__count" aria-hidden="true" data-cart-count>2</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="shopify-section">
+      <cart-drawer
+        data-item-count="2"
+        data-toggle-label="Cart, 2 items"
+        data-announcement="Cart updated, 2 items"
+        data-error-message="The cart could not be updated. Please try again."
+      >
+        <dialog class="drawer cart-drawer" aria-labelledby="CartDrawerTitle" scroll-lock>
+          <div class="cart-drawer__content" data-cart-drawer-content></div>
+          <p class="visually-hidden" aria-live="polite" data-cart-drawer-status></p>
+        </dialog>
+      </cart-drawer>
+      <script src="/assets/cart-drawer.js" type="module"></script>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <div class="shopify-section">
+        <div>
+          <h1>Ceramic fuse 13 A (pack of 10)</h1>
+          <product-form>
+            <form id="product-form-main" action="/cart/add" method="post">
+              <input type="hidden" name="id" value="301">
+              <label for="quantity">Quantity</label>
+              <input class="field__input" id="quantity" type="number" name="quantity" value="1" min="1" step="1">
+              <button type="submit" name="add" class="button button--primary" data-add-to-cart>Add to cart</button>
+              <p class="product__error" data-product-form-error role="alert" hidden></p>
+            </form>
+          </product-form>
+          <button type="submit" name="add" form="product-form-main" class="button button--primary" data-sticky-button>
+            Quick add
+          </button>
+          <script src="/assets/product-form.js" type="module"></script>
+        </div>
+      </div>
+    </main>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+  </body>
+</html>

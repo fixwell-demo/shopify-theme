@@ -153,3 +153,11 @@ test('snippets/demo-notice.liquid shows the translated demo notice', () => {
 test('locales/en.default.json defines the demo notice', () => {
   assert.equal(readJson('locales/en.default.json').general?.demo_notice, 'Fictional company, demo data');
 });
+
+// A line item property is whatever the request to /cart/add carried, so it can hold a
+// `javascript:` or off-site URL. It may be shown as text, never used as a link target.
+for (const file of [...listFiles('sections', '.liquid'), ...listFiles('snippets', '.liquid')]) {
+  test(`${file} never uses a line item property as a URL`, () => {
+    assert.doesNotMatch(read(file), /(?:href|src|action)\s*=\s*["'][^"']*\{\{-?\s*propert/);
+  });
+}

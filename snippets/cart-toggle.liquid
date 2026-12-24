@@ -1,0 +1,32 @@
+{% doc %}
+  The cart link in the header, with the item count. It goes to the cart page; with JavaScript
+  `<cart-drawer>` opens the drawer instead and keeps the count current.
+
+  @example
+  {% render 'cart-toggle' %}
+{% enddoc %}
+
+<a class="button button--icon cart-toggle" href="{{ routes.cart_url }}" data-cart-toggle>
+  {% render 'icon', name: 'cart' %}
+  <span class="visually-hidden" data-cart-toggle-label>{{ 'cart.toggle_label' | t: count: cart.item_count }}</span>
+  <span
+    class="badge cart-toggle__count"
+    aria-hidden="true"
+    data-cart-count
+    {% if cart.item_count == 0 %}hidden{% endif %}
+  >
+    {{- cart.item_count -}}
+  </span>
+</a>
+
+{% stylesheet %}
+  .cart-toggle__count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 1.25rem;
+    font-size: .75rem;
+    line-height: 1.25rem;
+    padding-inline: var(--space-1);
+  }
+{% endstylesheet %}

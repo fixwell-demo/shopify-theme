@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-sources" content="sections/header.liquid snippets/cart-toggle.liquid snippets/icon.liquid">
+    <title>Mega menu fixture</title>
+    <!--theme:head-->
+    <script src="/assets/mega-menu.js" type="module"></script>
+  </head>
+  <body>
+    <div class="shopify-section header-section">
+      <mega-menu class="header full-width header--sticky">
+        <header class="header__bar">
+          <details class="header__drawer" data-drawer>
+            <summary class="button button--icon header__drawer-trigger" data-drawer-trigger aria-controls="header-drawer-header">
+              <span class="header__icon-open"><svg class="icon icon--menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+              <span class="header__icon-close"><svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
+              <span class="visually-hidden">Menu</span>
+            </summary>
+            <div class="header__backdrop" data-drawer-backdrop></div>
+            <div class="header__drawer-panel" id="header-drawer-header" data-drawer-panel aria-label="Menu">
+              <div class="drawer__header">
+                <span class="header__drawer-title">Menu</span>
+                <button class="button button--icon" type="button" data-drawer-close hidden>
+                  <svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                  <span class="visually-hidden">Close menu</span>
+                </button>
+              </div>
+              <nav class="drawer__body" aria-label="Main">
+                <ul class="header__drawer-list" role="list">
+                  <li>
+                    <details>
+                      <summary class="header__row">Plumbing<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                      <div class="header__group">
+                  <a class="header__all" href="#plumbing">All Plumbing</a>
+                  <ul class="header__columns" role="list">
+                    <li class="header__column">
+                      <a class="header__heading" href="#taps">Taps &amp; valves</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#basin-taps">Basin taps</a></li>
+                        <li><a class="header__sublink" href="#tap-valves">Tap valves</a></li>
+                        <li><a class="header__sublink" href="#washers">Washers</a></li>
+                      </ul>
+                    </li>
+                    <li class="header__column">
+                      <a class="header__heading" href="#pipes">Pipes &amp; fittings</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#copper-pipe">Copper pipe</a></li>
+                        <li><a class="header__sublink" href="#push-fit-joints">Push-fit joints</a></li>
+                        <li><a class="header__sublink" href="#pipe-clips">Pipe clips</a></li>
+                      </ul>
+                    </li>
+                  </ul>
+                      </div>
+                    </details>
+                  </li>
+                  <li>
+                    <details>
+                      <summary class="header__row">Electrical<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                      <div class="header__group">
+                  <a class="header__all" href="#electrical">All Electrical</a>
+                  <ul class="header__columns" role="list">
+                    <li class="header__column">
+                      <a class="header__heading" href="#fuses">Fuses &amp; breakers</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#ceramic-fuses">Ceramic fuses</a></li>
+                        <li><a class="header__sublink" href="#circuit-breakers">Circuit breakers</a></li>
+                      </ul>
+                    </li>
+                    <li class="header__column">
+                      <a class="header__heading" href="#switches">Switches &amp; sockets</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#light-switches">Light switches</a></li>
+                        <li><a class="header__sublink" href="#wall-sockets">Wall sockets</a></li>
+                      </ul>
+                    </li>
+                  </ul>
+                      </div>
+                    </details>
+                  </li>
+                  <li><a class="header__row" href="#appliance">Appliance parts</a></li>
+                  <li><a class="header__row" href="#sale">Sale</a></li>
+                </ul>
+              </nav>
+            </div>
+          </details>
+
+          <a class="header__logo" href="#home">Fixwell</a>
+
+          <nav class="header__nav" aria-label="Main">
+            <ul class="header__list" role="list">
+              <li>
+                <details data-panel name="header-menu-header">
+                  <summary class="header__link" data-top-item aria-controls="header-panel-header-1">Plumbing<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="header__panel" id="header-panel-header-1" data-panel-body>
+              <a class="header__all" href="#plumbing">All Plumbing</a>
+              <ul class="header__columns" role="list">
+                <li class="header__column">
+                  <a class="header__heading" href="#taps">Taps &amp; valves</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#basin-taps">Basin taps</a></li>
+                    <li><a class="header__sublink" href="#tap-valves">Tap valves</a></li>
+                    <li><a class="header__sublink" href="#washers">Washers</a></li>
+                  </ul>
+                </li>
+                <li class="header__column">
+                  <a class="header__heading" href="#pipes">Pipes &amp; fittings</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#copper-pipe">Copper pipe</a></li>
+                    <li><a class="header__sublink" href="#push-fit-joints">Push-fit joints</a></li>
+                    <li><a class="header__sublink" href="#pipe-clips">Pipe clips</a></li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="header__promo">
+                <p class="header__promo-heading">Stop the drip</p>
+                <p>Washers and valves for the usual kitchen tap.</p>
+                <a class="button button--secondary" href="#drip">See the parts</a>
+              </div>
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details data-panel name="header-menu-header">
+                  <summary class="header__link" data-top-item aria-controls="header-panel-header-2">Electrical<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="header__panel" id="header-panel-header-2" data-panel-body>
+              <a class="header__all" href="#electrical">All Electrical</a>
+              <ul class="header__columns" role="list">
+                <li class="header__column">
+                  <a class="header__heading" href="#fuses">Fuses &amp; breakers</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#ceramic-fuses">Ceramic fuses</a></li>
+                    <li><a class="header__sublink" href="#circuit-breakers">Circuit breakers</a></li>
+                  </ul>
+                </li>
+                <li class="header__column">
+                  <a class="header__heading" href="#switches">Switches &amp; sockets</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#light-switches">Light switches</a></li>
+                    <li><a class="header__sublink" href="#wall-sockets">Wall sockets</a></li>
+                  </ul>
+                </li>
+              </ul>
+                  </div>
+                </details>
+              </li>
+              <li><a class="header__link" href="#appliance" data-top-item>Appliance parts</a></li>
+              <li><a class="header__link" href="#sale" data-top-item>Sale</a></li>
+            </ul>
+          </nav>
+
+          <div class="header__icons">
+            <a class="button button--icon" href="#search"><svg class="icon icon--search" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="visually-hidden">Search</span></a>
+            <a class="button button--icon cart-toggle" href="#cart"><svg class="icon icon--cart" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.25"/><circle cx="17" cy="19.5" r="1.25"/></svg><span class="visually-hidden">Cart</span><span class="badge cart-toggle__count" data-cart-count></span></a>
+          </div>
+        </header>
+      </mega-menu>
+    </div>
+    <main id="main" tabindex="-1">
+      <div class="shopify-section">
+        <h1>Fixwell parts</h1>
+        <p style="min-height: 150vh">Fictional company, demo data</p>
+      </div>
+    </main>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+  </body>
+</html>

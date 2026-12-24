@@ -1,0 +1,127 @@
+{% doc %}
+  One group of radio pills per product option. A change re-renders the section through
+  <variant-picker>, so `selected` and `available` always come from Liquid.
+
+  @param {product} product
+  @param {string} section_id
+
+  @example
+  {% render 'variant-picker', product: product, section_id: section.id %}
+{% enddoc %}
+
+{%- unless product.has_only_default_variant -%}
+  <variant-picker
+    class="variant-picker"
+    data-section-id="{{ section_id }}"
+    data-product-url="{{ product.url }}"
+    data-available-message="{{ 'product.available' | t | escape }}"
+    data-sold-out-message="{{ 'product.sold_out' | t | escape }}"
+    data-unavailable-message="{{ 'product.unavailable' | t | escape }}"
+    data-error-message="{{ 'product.variant_error' | t | escape }}"
+  >
+    <div class="variant-picker__options" data-product-region="picker">
+      {%- for option in product.options_with_values -%}
+        <fieldset class="variant-picker__option">
+          <legend class="variant-picker__legend">
+            {{- option.name | escape }}: <span class="variant-picker__selected">{{ option.selected_value | escape }}</span>
+          </legend>
+          <div class="variant-picker__values">
+            {%- for value in option.values -%}
+              {%- assign input_id = 'option-' | append: section_id | append: '-' | append: value.id -%}
+              <span class="variant-picker__value">
+                <input
+                  class="visually-hidden"
+                  type="radio"
+                  id="{{ input_id }}"
+                  name="option-{{ section_id }}-{{ option.position }}"
+                  value="{{ value.name | escape }}"
+                  data-option-value-id="{{ value.id }}"
+                  {% if value.selected %}
+                    checked
+                  {% endif %}
+                >
+                <label
+                  class="variant-picker__pill{% unless value.available %} variant-picker__pill--unavailable{% endunless %}"
+                  for="{{ input_id }}"
+                >
+                  {{- value.name | escape -}}
+                  {%- unless value.available -%}
+                    <span class="visually-hidden"> ({{ 'product.value_unavailable' | t }})</span>
+                  {%- endunless -%}
+                </label>
+              </span>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endfor -%}
+    </div>
+  </variant-picker>
+
+  <script src="{{ 'variant-picker.js' | asset_url }}" type="module"></script>
+{%- endunless -%}
+
+{% stylesheet %}
+  .variant-picker,
+  .variant-picker__options {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .variant-picker__option {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .variant-picker__legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .variant-picker__selected {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .variant-picker__values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .variant-picker__value {
+    position: relative;
+  }
+
+  .variant-picker__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .variant-picker__pill--unavailable {
+    border-style: dashed;
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+
+  .variant-picker__value > input:checked + .variant-picker__pill {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .variant-picker__value > input:focus-visible + .variant-picker__pill {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}

@@ -6,24 +6,24 @@ entries:
     status: planned
     url:
     try:
-    source:
-    tests:
+    source: sections/
+    tests: tests/
     runs:
   - skill: shopify-mega-menu
     title: Mega menu section driven by navigation and blocks
     status: planned
     url:
     try:
-    source:
-    tests:
+    source: sections/header.liquid
+    tests: tests/browser/mega-menu.spec.mjs
     runs:
   - skill: shopify-product-page
     title: Custom product page with variants, specifications and reviews slot
     status: planned
     url:
     try:
-    source:
-    tests:
+    source: sections/product.liquid
+    tests: tests/browser/product.spec.mjs
     runs:
   - skill: shopify-metafields
     title: Metafields and metaobjects rendered in the theme

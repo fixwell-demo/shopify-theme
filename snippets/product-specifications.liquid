@@ -1,0 +1,98 @@
+{% doc %}
+  Specification table built from the `specs` product metafields, plus SKU and vendor.
+  Blank rows are skipped, and nothing at all is rendered when no row is left.
+
+  @param {product} product
+  @param {variant} [variant] - Source of the SKU row
+  @param {string} [heading]
+
+  @example
+  {% render 'product-specifications', product: product, variant: variant, heading: block.settings.heading %}
+{% enddoc %}
+
+{%- liquid
+  assign specs = product.metafields.specs
+-%}
+
+{%- capture rows -%}
+  {%- if specs.material.value != blank -%}
+    <tr><th scope="row">{{ 'product.specs.material' | t }}</th><td>{{ specs.material.value | escape }}</td></tr>
+  {%- endif -%}
+  {%- if specs.thread_size.value != blank -%}
+    <tr><th scope="row">{{ 'product.specs.thread_size' | t }}</th><td>{{ specs.thread_size.value | escape }}</td></tr>
+  {%- endif -%}
+  {%- if specs.max_pressure.value != blank -%}
+    {%- assign pressure = specs.max_pressure.value -%}
+    <tr><th scope="row">{{ 'product.specs.max_pressure' | t }}</th><td>{{ 'product.specs.bar' | t: value: pressure }}</td></tr>
+  {%- endif -%}
+  {%- if specs.dimensions.value != blank -%}
+    <tr><th scope="row">{{ 'product.specs.dimensions' | t }}</th><td>{{ specs.dimensions | metafield_tag }}</td></tr>
+  {%- endif -%}
+  {%- if specs.weight.value != blank -%}
+    <tr><th scope="row">{{ 'product.specs.weight' | t }}</th><td>{{ specs.weight | metafield_tag }}</td></tr>
+  {%- endif -%}
+  {%- if specs.warranty_years.value != blank -%}
+    {%- assign years = specs.warranty_years.value -%}
+    <tr><th scope="row">{{ 'product.specs.warranty' | t }}</th><td>{{ 'product.specs.years' | t: count: years }}</td></tr>
+  {%- endif -%}
+  {%- if specs.compatible_with.value != blank -%}
+    <tr><th scope="row">{{ 'product.specs.compatible_with' | t }}</th><td>{{ specs.compatible_with | metafield_tag }}</td></tr>
+  {%- endif -%}
+  {%- if product.vendor != blank -%}
+    <tr><th scope="row">{{ 'product.specs.vendor' | t }}</th><td>{{ product.vendor | escape }}</td></tr>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- comment -%}
+  Always rendered: the SKU region must exist for the variant picker to fill it when the first
+  variant has no SKU. The stylesheet hides the block while it has no rows.
+{%- endcomment -%}
+<div class="product-specifications">
+    {%- if heading != blank -%}
+      <h2 class="product-specifications__heading">{{ heading | escape }}</h2>
+    {%- endif -%}
+    <table class="product-specifications__table">
+      <tbody>{{ rows }}</tbody>
+      <tbody data-product-region="sku">
+        {%- if variant.sku != blank -%}
+          <tr><th scope="row">{{ 'product.specs.sku' | t }}</th><td>{{ variant.sku | escape }}</td></tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+</div>
+
+{% stylesheet %}
+  .product-specifications:not(:has(tr)) {
+    display: none;
+  }
+
+  .product-specifications__heading {
+    margin-block-end: var(--space-3);
+    font-size: var(--text-lg);
+  }
+
+  .product-specifications__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .product-specifications__table :is(th, td) {
+    padding: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .product-specifications__table th {
+    width: 40%;
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  .product-specifications__table ul {
+    padding: 0;
+    list-style: none;
+  }
+{% endstylesheet %}

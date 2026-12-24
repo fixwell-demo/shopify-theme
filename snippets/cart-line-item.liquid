@@ -1,0 +1,202 @@
+{% doc %}
+  One cart line, shared by the cart drawer and the cart page.
+
+  In the drawer the quantity has stepper buttons driven by JavaScript. On the page it is a
+  plain `updates[]` field with a remove link, so it works with a form post alone.
+
+  @param {line_item} item - The line item
+  @param {number} index - Position in the cart, used to make ids unique
+  @param {string} [context] - "drawer" (default) or "page"
+
+  @example
+  {% render 'cart-line-item', item: item, index: forloop.index %}
+  {% render 'cart-line-item', item: item, index: forloop.index, context: 'page' %}
+{% enddoc %}
+
+{%- liquid
+  assign context = context | default: 'drawer'
+  assign title = item.product.title
+  assign input_id = 'Quantity-' | append: context | append: '-' | append: index
+-%}
+
+<li class="cart-line" data-line-key="{{ item.key | escape }}">
+  <div class="cart-line__media">
+    {%- if item.image -%}
+      {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '80, 160, 240', sizes: '80px', alt: '' }}
+    {%- endif -%}
+  </div>
+
+  <div class="cart-line__details">
+    <a class="cart-line__title" href="{{ item.url }}">{{ title | escape }}</a>
+
+    {%- unless item.product.has_only_default_variant -%}
+      {%- for option in item.options_with_values -%}
+        <p class="cart-line__meta">{{ option.name | escape }}: {{ option.value | escape }}</p>
+      {%- endfor -%}
+    {%- endunless -%}
+
+    {%- for property in item.properties -%}
+      {%- assign prefix = property.first | slice: 0 -%}
+      {%- if property.last != blank and prefix != '_' -%}
+        <p class="cart-line__meta">
+          {%- comment -%}
+            Text only. The value is whatever the request to /cart/add carried, so it is never
+            turned into a link: it could be a `javascript:` or off-site URL.
+          {%- endcomment -%}
+          {{ property.first | escape }}: {{ property.last | escape }}
+        </p>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if item.selling_plan_allocation -%}
+      <p class="cart-line__meta">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+    {%- endif -%}
+
+    <p class="cart-line__meta">{{ item.final_price | money }} {{ 'cart.each' | t }}</p>
+
+    {%- for allocation in item.line_level_discount_allocations -%}
+      <p class="cart-line__meta">{{ allocation.discount_application.title | escape }}</p>
+    {%- endfor -%}
+  </div>
+
+  <div class="cart-line__actions">
+    <label class="visually-hidden" for="{{ input_id }}">
+      {{- 'cart.quantity_label' | t: title: title | escape_once -}}
+    </label>
+
+    {%- if context == 'page' -%}
+      <input
+        class="field__input cart-line__quantity"
+        id="{{ input_id }}"
+        type="number"
+        name="updates[]"
+        value="{{ item.quantity }}"
+        min="0"
+        step="1"
+        inputmode="numeric"
+      >
+      <a class="button button--link cart-line__remove" href="{{ item.url_to_remove }}">
+        {{- 'cart.remove' | t -}}
+        <span class="visually-hidden">: {{ title | escape }}</span>
+      </a>
+    {%- else -%}
+      <div class="cart-line__stepper">
+        <button
+          class="button button--icon button--secondary"
+          type="button"
+          data-cart-control="decrease"
+          aria-label="{{ 'cart.decrease_label' | t: title: title | escape_once }}"
+          {% if item.quantity <= 1 %}disabled{% endif %}
+        >
+          {% render 'icon', name: 'minus' %}
+        </button>
+        <input
+          class="field__input cart-line__quantity"
+          id="{{ input_id }}"
+          type="number"
+          value="{{ item.quantity }}"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          data-cart-control="quantity"
+        >
+        <button
+          class="button button--icon button--secondary"
+          type="button"
+          data-cart-control="increase"
+          aria-label="{{ 'cart.increase_label' | t: title: title | escape_once }}"
+        >
+          {% render 'icon', name: 'plus' %}
+        </button>
+      </div>
+      <button
+        class="button button--icon cart-line__remove"
+        type="button"
+        data-cart-control="remove"
+        aria-label="{{ 'cart.remove_label' | t: title: title | escape_once }}"
+      >
+        {% render 'icon', name: 'trash' %}
+      </button>
+    {%- endif -%}
+
+    <span class="cart-line__total">
+      <span class="visually-hidden">{{ 'cart.line_total' | t }}</span>
+      {% render 'price', price: item.final_line_price, compare_at_price: item.original_line_price %}
+    </span>
+  </div>
+</li>
+
+{% stylesheet %}
+  .cart-lines {
+    padding: 0;
+    list-style: none;
+  }
+
+  .cart-line {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .cart-line[aria-busy='true'] {
+    opacity: .6;
+  }
+
+  .cart-line__media > img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+  }
+
+  .cart-line__details {
+    overflow-wrap: anywhere;
+  }
+
+  .cart-line__title {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cart-line__meta {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .cart-line__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .cart-line__stepper {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .cart-line__quantity {
+    width: 4rem;
+    text-align: center;
+    appearance: textfield;
+  }
+
+  .cart-line__quantity::-webkit-inner-spin-button {
+    appearance: none;
+  }
+
+  .cart-line__total {
+    margin-inline-start: auto;
+    font-weight: 600;
+  }
+
+  @media (min-width: 750px) {
+    .cart-line__actions {
+      grid-column: 2;
+    }
+  }
+{% endstylesheet %}

@@ -19,6 +19,12 @@
         "id": "type_primary_font",
         "default": "work_sans_n4",
         "label": "t:general.primary"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "default": "work_sans_n6",
+        "label": "t:labels.heading_font"
       }
     ]
   },
@@ -31,25 +37,25 @@
         "label": "t:labels.page_width",
         "options": [
           {
-            "value": "90rem",
+            "value": "80rem",
             "label": "t:options.page_width.narrow"
           },
           {
-            "value": "110rem",
+            "value": "96rem",
             "label": "t:options.page_width.wide"
           }
         ],
-        "default": "90rem"
+        "default": "80rem"
       },
       {
         "type": "range",
         "id": "min_page_margin",
-        "min": 10,
-        "max": 100,
+        "min": 12,
+        "max": 48,
         "step": 1,
         "unit": "px",
         "label": "t:labels.page_margin",
-        "default": 20
+        "default": 16
       }
     ]
   },
@@ -59,24 +65,59 @@
       {
         "type": "color",
         "id": "background_color",
-        "default": "#FFFFFF",
+        "default": "#FAF8F4",
         "label": "t:labels.background"
       },
       {
         "type": "color",
+        "id": "surface_color",
+        "default": "#FFFFFF",
+        "label": "t:labels.surface"
+      },
+      {
+        "type": "color",
         "id": "foreground_color",
-        "default": "#333333",
+        "default": "#17212B",
         "label": "t:labels.foreground"
       },
       {
+        "type": "color",
+        "id": "muted_color",
+        "default": "#55606E",
+        "label": "t:labels.muted"
+      },
+      {
+        "type": "color",
+        "id": "border_color",
+        "default": "#D8D3C8",
+        "label": "t:labels.border"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "default": "#B5430B",
+        "label": "t:labels.accent"
+      },
+      {
+        "type": "color",
+        "id": "accent_contrast_color",
+        "default": "#FFFFFF",
+        "label": "t:labels.accent_contrast"
+      }
+    ]
+  },
+  {
+    "name": "t:general.style",
+    "settings": [
+      {
         "type": "range",
-        "id": "input_corner_radius",
+        "id": "corner_radius",
         "min": 0,
-        "max": 10,
+        "max": 12,
         "step": 1,
         "unit": "px",
-        "label": "t:labels.input_corner_radius",
-        "default": 4
+        "label": "t:labels.corner_radius",
+        "default": 6
       }
     ]
   }

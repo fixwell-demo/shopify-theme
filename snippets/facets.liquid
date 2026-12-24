@@ -1,0 +1,232 @@
+{% doc %}
+  The filter and sort form of a product list. A GET form, so it works without JavaScript.
+
+  @param {collection} results - The collection whose filters and sort options are shown
+  @param {boolean} enable_filtering - Show the storefront filters
+  @param {boolean} enable_sorting - Show the sort select
+
+  @example
+  {% render 'facets', results: collection, enable_filtering: true, enable_sorting: true %}
+{% enddoc %}
+
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  # Vendor and product type pages are /collections/vendors?q=…; a GET form drops the query of its action.
+  assign listing_query = results.current_vendor | default: results.current_type
+-%}
+
+<form class="facets" method="get" action="{{ results.url | escape }}" data-facets-form>
+  <div class="facets__groups" data-facets-region="groups">
+    {%- if listing_query != blank -%}
+      <input type="hidden" name="q" value="{{ listing_query | escape }}">
+    {%- endif -%}
+
+    {%- if enable_sorting -%}
+      <div class="field facets__sort" data-facet="sort">
+        <label class="field__label" for="Facets-sort">{{ 'collection.sort_by' | t }}</label>
+        <select class="field__input" id="Facets-sort" name="sort_by">
+          {%- for option in results.sort_options -%}
+            <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>
+              {{- option.name | escape -}}
+            </option>
+          {%- endfor -%}
+        </select>
+      </div>
+    {%- elsif results.sort_by != blank -%}
+      <input type="hidden" name="sort_by" value="{{ results.sort_by | escape }}">
+    {%- endif -%}
+
+    {%- if enable_filtering -%}
+      {%- for filter in results.filters -%}
+        {%- liquid
+          assign active_count = filter.active_values.size
+          if filter.type == 'price_range'
+            assign active_count = 0
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign active_count = 1
+            endif
+          endif
+        -%}
+        <details class="facets__group" data-facet="{{ filter.param_name | escape }}"{% if active_count > 0 %} open{% endif %}>
+          <summary class="facets__summary">
+            <span>{{ filter.label | escape }}</span>
+            {% render 'icon', name: 'chevron-down' %}
+          </summary>
+
+          {%- case filter.type -%}
+            {%- when 'list' -%}
+              <fieldset class="facets__fieldset">
+                <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                {%- for value in filter.values -%}
+                  <label class="facets__option">
+                    <input
+                      type="checkbox"
+                      name="{{ value.param_name | escape }}"
+                      value="{{ value.value | escape }}"
+                      {% if value.active %}checked{% endif %}
+                      {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                    >
+                    <span>{{ value.label | escape }}</span>
+                    <span class="facets__count">({{ value.count }})</span>
+                  </label>
+                {%- endfor -%}
+              </fieldset>
+
+            {%- when 'boolean' -%}
+              {%- assign value = filter.true_value -%}
+              {%- if value != nil -%}
+                <label class="facets__option">
+                  <input
+                    type="checkbox"
+                    name="{{ value.param_name | escape }}"
+                    value="{{ value.value | escape }}"
+                    {% if value.active %}checked{% endif %}
+                    {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                  >
+                  <span>{{ filter.label | escape }}</span>
+                  <span class="facets__count">({{ value.count }})</span>
+                </label>
+              {%- endif -%}
+
+            {%- when 'price_range' -%}
+              {%- liquid
+                assign min_amount = ''
+                assign max_amount = ''
+                # Amounts are in the currency's subunits. Dividing keeps a dot as the decimal mark
+                # whatever the shop's money format is, which is what a number input needs.
+                if filter.min_value.value != nil
+                  assign min_amount = filter.min_value.value | divided_by: 100.0
+                endif
+                if filter.max_value.value != nil
+                  assign max_amount = filter.max_value.value | divided_by: 100.0
+                endif
+                assign range_max = filter.range_max | divided_by: 100.0 | ceil
+              -%}
+              <fieldset class="facets__fieldset">
+                <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                <p class="facets__hint" id="Facets-price-hint">
+                  {{ 'collection.highest_price' | t }} {{ filter.range_max | money }}
+                </p>
+                <div class="facets__range">
+                  <label class="field">
+                    <span class="field__label">{{ 'collection.price_from' | t }} ({{ cart.currency.symbol }})</span>
+                    <input
+                      class="field__input"
+                      type="number"
+                      inputmode="decimal"
+                      name="{{ filter.min_value.param_name | escape }}"
+                      value="{{ min_amount }}"
+                      placeholder="0"
+                      min="0"
+                      max="{{ range_max }}"
+                      step="0.01"
+                      aria-describedby="Facets-price-hint"
+                    >
+                  </label>
+                  <label class="field">
+                    <span class="field__label">{{ 'collection.price_to' | t }} ({{ cart.currency.symbol }})</span>
+                    <input
+                      class="field__input"
+                      type="number"
+                      inputmode="decimal"
+                      name="{{ filter.max_value.param_name | escape }}"
+                      value="{{ max_amount }}"
+                      placeholder="{{ range_max }}"
+                      min="0"
+                      max="{{ range_max }}"
+                      step="0.01"
+                      aria-describedby="Facets-price-hint"
+                    >
+                  </label>
+                </div>
+              </fieldset>
+          {%- endcase -%}
+        </details>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+  <button class="button button--primary facets__apply" type="submit" data-facets-apply>
+    {{ 'collection.apply' | t }}
+  </button>
+</form>
+
+{% stylesheet %}
+  .facets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .facets__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .facets__group {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .facets__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .facets__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .facets__group[open] > .facets__summary .icon {
+    rotate: 180deg;
+  }
+
+  .facets__fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .facets__group > :not(summary):last-child {
+    margin-block-end: var(--space-3);
+  }
+
+  .facets__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .facets__option input {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .facets__option:has(input:disabled) {
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
+  .facets__count,
+  .facets__hint {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .facets__range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+{% endstylesheet %}
