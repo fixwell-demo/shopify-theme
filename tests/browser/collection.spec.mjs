@@ -39,6 +39,7 @@ function sectionHtml(url) {
     <div data-facets-region="active">${inStock ? `<a class="active-facets__chip" href="${COLLECTION}">Remove filter: In stock</a>` : ''}</div>
     <div data-facets-region="grid"><h2 class="visually-hidden">Products</h2>
       <ul class="product-grid" role="list">${Array.from({ length: count }, (_, index) => card(index + 1)).join('')}</ul>
+      <nav class="pagination"><a href="${url.pathname}${url.search}&amp;page=2">Next</a></nav>
     </div>
   </div>`;
 }
@@ -90,6 +91,17 @@ test.describe('desktop', () => {
     await expect(harbour).toBeChecked();
     // The group the visitor opened stays open although the response renders it closed.
     await expect(page.locator('details[data-facet="filter.v.vendor"]')).toHaveAttribute('open', '');
+  });
+
+  test('links in a swapped grid do not keep the section id of the request', async ({ page }) => {
+    await openGroup(page, 'Brand');
+    await page.getByRole('checkbox', { name: /Harbour/ }).check();
+    await expect(cards(page)).toHaveCount(2);
+
+    const next = page.locator('.pagination a');
+    await expect(next).toHaveAttribute('href', /filter\.v\.vendor=Harbour/);
+    await expect(next).toHaveAttribute('href', /page=2/);
+    await expect(next).not.toHaveAttribute('href', /section_id/);
   });
 
   test('changing the sort order requests it', async ({ page }) => {

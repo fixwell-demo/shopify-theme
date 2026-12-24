@@ -11,12 +11,14 @@
 
 {%- liquid
   assign sort_by = results.sort_by | default: results.default_sort_by
+  # Vendor and product type pages are /collections/vendors?q=…; a GET form drops the query of its action.
+  assign listing_query = results.current_vendor | default: results.current_type
 -%}
 
 <form class="facets" method="get" action="{{ results.url }}" data-facets-form>
   <div class="facets__groups" data-facets-region="groups">
-    {%- if search.performed -%}
-      <input type="hidden" name="q" value="{{ search.terms | escape }}">
+    {%- if listing_query != blank -%}
+      <input type="hidden" name="q" value="{{ listing_query | escape }}">
     {%- endif -%}
 
     {%- if enable_sorting -%}
@@ -90,13 +92,15 @@
               {%- liquid
                 assign min_amount = ''
                 assign max_amount = ''
+                # Amounts are in the currency's subunits. Dividing keeps a dot as the decimal mark
+                # whatever the shop's money format is, which is what a number input needs.
                 if filter.min_value.value != nil
-                  assign min_amount = filter.min_value.value | money_without_currency | replace: ',', ''
+                  assign min_amount = filter.min_value.value | divided_by: 100.0
                 endif
                 if filter.max_value.value != nil
-                  assign max_amount = filter.max_value.value | money_without_currency | replace: ',', ''
+                  assign max_amount = filter.max_value.value | divided_by: 100.0
                 endif
-                assign range_max = filter.range_max | money_without_currency | replace: ',', ''
+                assign range_max = filter.range_max | divided_by: 100.0 | ceil
               -%}
               <fieldset class="facets__fieldset">
                 <legend class="visually-hidden">{{ filter.label | escape }}</legend>

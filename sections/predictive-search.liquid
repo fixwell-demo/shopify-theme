@@ -21,7 +21,7 @@
   >
     {%- if result_count == 0 -%}
       <p class="predictive-search__empty">
-        {{- 'search.no_results' | t: terms: predictive_search.terms | escape -}}
+        {{- 'search.no_results' | t: terms: predictive_search.terms | escape_once -}}
       </p>
     {%- endif -%}
 
@@ -120,7 +120,7 @@
         aria-selected="false"
         tabindex="-1"
       >
-        {{- 'search.search_for' | t: terms: predictive_search.terms | escape -}}
+        {{- 'search.search_for' | t: terms: predictive_search.terms | escape_once -}}
       </a>
     </div>
   </div>

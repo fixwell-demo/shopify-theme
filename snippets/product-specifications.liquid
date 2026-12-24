@@ -43,8 +43,11 @@
   {%- endif -%}
 {%- endcapture -%}
 
-{%- if rows != blank or variant.sku != blank -%}
-  <div class="product-specifications">
+{%- comment -%}
+  Always rendered: the SKU region must exist for the variant picker to fill it when the first
+  variant has no SKU. The stylesheet hides the block while it has no rows.
+{%- endcomment -%}
+<div class="product-specifications">
     {%- if heading != blank -%}
       <h2 class="product-specifications__heading">{{ heading | escape }}</h2>
     {%- endif -%}
@@ -56,10 +59,13 @@
         {%- endif -%}
       </tbody>
     </table>
-  </div>
-{%- endif -%}
+</div>
 
 {% stylesheet %}
+  .product-specifications:not(:has(tr)) {
+    display: none;
+  }
+
   .product-specifications__heading {
     margin-block-end: var(--space-3);
     font-size: var(--text-lg);

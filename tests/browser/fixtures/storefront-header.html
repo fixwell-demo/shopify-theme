@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-sources" content="layout/theme.liquid sections/header.liquid sections/cart-drawer.liquid sections/predictive-search.liquid snippets/demo-notice.liquid snippets/header-search.liquid snippets/cart-toggle.liquid snippets/cart-line-item.liquid snippets/price.liquid snippets/icon.liquid">
+    <title>Storefront header fixture</title>
+    <!--theme:head-->
+    <script src="/assets/mega-menu.js" type="module"></script>
+    <script src="/assets/predictive-search.js" type="module"></script>
+    <script src="/assets/cart-drawer.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <p class="demo-notice" role="note">Fictional company, demo data</p>
+    <div class="shopify-section header-section">
+      <mega-menu class="header full-width header--sticky">
+        <header class="header__bar">
+          <details class="header__drawer" data-drawer>
+            <summary class="button button--icon header__drawer-trigger" data-drawer-trigger aria-controls="header-drawer-header">
+              <span class="header__icon-open"><svg class="icon icon--menu" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+              <span class="header__icon-close"><svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
+              <span class="visually-hidden">Menu</span>
+            </summary>
+            <div class="header__backdrop" data-drawer-backdrop></div>
+            <div class="header__drawer-panel" id="header-drawer-header" data-drawer-panel aria-label="Menu">
+              <div class="drawer__header">
+                <span class="header__drawer-title">Menu</span>
+                <button class="button button--icon" type="button" data-drawer-close hidden>
+                  <svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                  <span class="visually-hidden">Close menu</span>
+                </button>
+              </div>
+              <nav class="drawer__body" aria-label="Main">
+                <ul class="header__drawer-list" role="list">
+                  <li>
+                    <details>
+                      <summary class="header__row">Plumbing<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                      <div class="header__group">
+                  <a class="header__all" href="#plumbing">All Plumbing</a>
+                  <ul class="header__columns" role="list">
+                    <li class="header__column">
+                      <a class="header__heading" href="#taps">Taps &amp; valves</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#basin-taps">Basin taps</a></li>
+                        <li><a class="header__sublink" href="#tap-valves">Tap valves</a></li>
+                        <li><a class="header__sublink" href="#washers">Washers</a></li>
+                      </ul>
+                    </li>
+                    <li class="header__column">
+                      <a class="header__heading" href="#pipes">Pipes &amp; fittings</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#copper-pipe">Copper pipe</a></li>
+                        <li><a class="header__sublink" href="#push-fit-joints">Push-fit joints</a></li>
+                        <li><a class="header__sublink" href="#pipe-clips">Pipe clips</a></li>
+                      </ul>
+                    </li>
+                  </ul>
+                      </div>
+                    </details>
+                  </li>
+                  <li>
+                    <details>
+                      <summary class="header__row">Electrical<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                      <div class="header__group">
+                  <a class="header__all" href="#electrical">All Electrical</a>
+                  <ul class="header__columns" role="list">
+                    <li class="header__column">
+                      <a class="header__heading" href="#fuses">Fuses &amp; breakers</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#ceramic-fuses">Ceramic fuses</a></li>
+                        <li><a class="header__sublink" href="#circuit-breakers">Circuit breakers</a></li>
+                      </ul>
+                    </li>
+                    <li class="header__column">
+                      <a class="header__heading" href="#switches">Switches &amp; sockets</a>
+                      <ul role="list">
+                        <li><a class="header__sublink" href="#light-switches">Light switches</a></li>
+                        <li><a class="header__sublink" href="#wall-sockets">Wall sockets</a></li>
+                      </ul>
+                    </li>
+                  </ul>
+                      </div>
+                    </details>
+                  </li>
+                  <li><a class="header__row" href="#appliance">Appliance parts</a></li>
+                  <li><a class="header__row" href="#sale">Sale</a></li>
+                </ul>
+              </nav>
+            </div>
+          </details>
+
+          <a class="header__logo" href="#home">Fixwell</a>
+
+          <nav class="header__nav" aria-label="Main">
+            <ul class="header__list" role="list">
+              <li>
+                <details data-panel name="header-menu-header">
+                  <summary class="header__link" data-top-item aria-controls="header-panel-header-1">Plumbing<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="header__panel" id="header-panel-header-1" data-panel-body>
+              <a class="header__all" href="#plumbing">All Plumbing</a>
+              <ul class="header__columns" role="list">
+                <li class="header__column">
+                  <a class="header__heading" href="#taps">Taps &amp; valves</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#basin-taps">Basin taps</a></li>
+                    <li><a class="header__sublink" href="#tap-valves">Tap valves</a></li>
+                    <li><a class="header__sublink" href="#washers">Washers</a></li>
+                  </ul>
+                </li>
+                <li class="header__column">
+                  <a class="header__heading" href="#pipes">Pipes &amp; fittings</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#copper-pipe">Copper pipe</a></li>
+                    <li><a class="header__sublink" href="#push-fit-joints">Push-fit joints</a></li>
+                    <li><a class="header__sublink" href="#pipe-clips">Pipe clips</a></li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="header__promo">
+                <p class="header__promo-heading">Stop the drip</p>
+                <p>Washers and valves for the usual kitchen tap.</p>
+                <a class="button button--secondary" href="#drip">See the parts</a>
+              </div>
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details data-panel name="header-menu-header">
+                  <summary class="header__link" data-top-item aria-controls="header-panel-header-2">Electrical<svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="header__panel" id="header-panel-header-2" data-panel-body>
+              <a class="header__all" href="#electrical">All Electrical</a>
+              <ul class="header__columns" role="list">
+                <li class="header__column">
+                  <a class="header__heading" href="#fuses">Fuses &amp; breakers</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#ceramic-fuses">Ceramic fuses</a></li>
+                    <li><a class="header__sublink" href="#circuit-breakers">Circuit breakers</a></li>
+                  </ul>
+                </li>
+                <li class="header__column">
+                  <a class="header__heading" href="#switches">Switches &amp; sockets</a>
+                  <ul role="list">
+                    <li><a class="header__sublink" href="#light-switches">Light switches</a></li>
+                    <li><a class="header__sublink" href="#wall-sockets">Wall sockets</a></li>
+                  </ul>
+                </li>
+              </ul>
+                  </div>
+                </details>
+              </li>
+              <li><a class="header__link" href="#appliance" data-top-item>Appliance parts</a></li>
+              <li><a class="header__link" href="#sale" data-top-item>Sale</a></li>
+            </ul>
+          </nav>
+
+          <div class="header__icons">
+        <predictive-search class="header-search">
+          <a class="button button--icon header-search__fallback" href="/search" data-search-fallback>
+            <svg class="icon icon--search" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <span class="visually-hidden">Search</span>
+          </a>
+          <button type="button" class="button button--icon header-search__toggle" aria-expanded="false" aria-controls="header-search-form" data-search-toggle hidden>
+            <svg class="icon icon--search" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <span class="visually-hidden">Search</span>
+          </button>
+          <form id="header-search-form" class="header-search__form" action="/search" method="get" role="search">
+            <label class="visually-hidden" for="header-search-input">Search</label>
+            <input id="header-search-input" class="field__input header-search__input" type="search" name="q" placeholder="Search parts and pages" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="header-search-results" aria-autocomplete="list">
+            <button type="submit" class="button button--icon button--secondary">
+              <svg class="icon icon--search" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <span class="visually-hidden">Search</span>
+            </button>
+            <div id="header-search-results" class="header-search__results" tabindex="-1" data-predictive-container hidden></div>
+          </form>
+        </predictive-search>
+            <shopify-account menu="customer-account-main-menu">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" slot="signed-out-avatar">
+  <circle cx="10" cy="6.5" r="2.75" stroke="currentColor" stroke-width="var(--icon-stroke-width)" />
+  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+    stroke-width="var(--icon-stroke-width)"
+    d="m5.172 14.591-.437.786a.588.588 0 0 0 .514.873h9.502a.588.588 0 0 0 .514-.873l-.437-.786a5.523 5.523 0 0 0-9.656 0" />
+</svg>
+            </shopify-account>
+            <a class="button button--icon cart-toggle" href="/cart" data-cart-toggle>
+              <svg class="icon icon--cart" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.25"/><circle cx="17" cy="19.5" r="1.25"/></svg>
+              <span class="visually-hidden" data-cart-toggle-label>Cart, 3 items</span>
+              <span class="badge cart-toggle__count" aria-hidden="true" data-cart-count>3</span>
+            </a>
+          </div>
+        </header>
+      </mega-menu>
+    </div>
+    <div class="shopify-section">
+      <cart-drawer data-item-count="3" data-toggle-label="Cart, 3 items" data-announcement="Cart updated, 3 items" data-error-message="The cart could not be updated. Please try again.">
+        <dialog class="drawer cart-drawer" aria-labelledby="CartDrawerTitle" scroll-lock>
+          <div class="cart-drawer__content" data-cart-drawer-content>
+            <div class="drawer__header">
+              <h2 class="cart-drawer__title" id="CartDrawerTitle" tabindex="-1">Cart <span class="cart-drawer__count">(3 items)</span></h2>
+              <button class="button button--icon" type="button" aria-label="Close cart" data-cart-close><svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            <p class="cart-drawer__error" role="alert" data-cart-drawer-error hidden></p>
+            <div class="drawer__body">
+              <ul class="cart-lines" role="list" aria-label="Items in your cart">
+      <li class="cart-line" data-line-key="301:c">
+        <div class="cart-line__media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23d8d3c8'/%3E%3C/svg%3E" alt="" width="240" height="240" loading="lazy"></div>
+        <div class="cart-line__details">
+          <a class="cart-line__title" href="#part-1">Ceramic fuse 13 A (pack of 10)</a>
+          <p class="cart-line__meta">$4.20 each</p>
+        </div>
+        <div class="cart-line__actions">
+          <label class="visually-hidden" for="Quantity-drawer-1">Quantity of Ceramic fuse 13 A (pack of 10)</label>
+          <div class="cart-line__stepper">
+            <button class="button button--icon button--secondary" type="button" data-cart-control="decrease" aria-label="Decrease quantity of Ceramic fuse 13 A (pack of 10)"><svg class="icon icon--minus" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            <input class="field__input cart-line__quantity" id="Quantity-drawer-1" type="number" value="2" min="0" step="1" inputmode="numeric" data-cart-control="quantity">
+            <button class="button button--icon button--secondary" type="button" data-cart-control="increase" aria-label="Increase quantity of Ceramic fuse 13 A (pack of 10)"><svg class="icon icon--plus" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <button class="button button--icon cart-line__remove" type="button" data-cart-control="remove" aria-label="Remove Ceramic fuse 13 A (pack of 10)"><svg class="icon icon--trash" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+          <span class="cart-line__total">
+            <span class="visually-hidden">Line total</span>
+            <span class="price"><span class="price__current">$8.40</span></span>
+          </span>
+        </div>
+      </li>
+      <li class="cart-line" data-line-key="101:a">
+        <div class="cart-line__media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23d8d3c8'/%3E%3C/svg%3E" alt="" width="240" height="240" loading="lazy"></div>
+        <div class="cart-line__details">
+          <a class="cart-line__title" href="#part-2">Quarter-turn tap valve 1/2 in</a>
+          <p class="cart-line__meta">Finish: Chrome</p>
+          <p class="cart-line__meta">$8.50 each</p>
+        </div>
+        <div class="cart-line__actions">
+          <label class="visually-hidden" for="Quantity-drawer-2">Quantity of Quarter-turn tap valve 1/2 in</label>
+          <div class="cart-line__stepper">
+            <button class="button button--icon button--secondary" type="button" data-cart-control="decrease" aria-label="Decrease quantity of Quarter-turn tap valve 1/2 in" disabled><svg class="icon icon--minus" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            <input class="field__input cart-line__quantity" id="Quantity-drawer-2" type="number" value="1" min="0" step="1" inputmode="numeric" data-cart-control="quantity">
+            <button class="button button--icon button--secondary" type="button" data-cart-control="increase" aria-label="Increase quantity of Quarter-turn tap valve 1/2 in"><svg class="icon icon--plus" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <button class="button button--icon cart-line__remove" type="button" data-cart-control="remove" aria-label="Remove Quarter-turn tap valve 1/2 in"><svg class="icon icon--trash" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+          <span class="cart-line__total">
+            <span class="visually-hidden">Line total</span>
+            <span class="price"><span class="price__current">$8.50</span></span>
+          </span>
+        </div>
+      </li>
+              </ul>
+            </div>
+            <div class="drawer__footer cart-drawer__footer">
+              <p class="cart-drawer__subtotal"><span>Subtotal</span><span>$16.90</span></p>
+              <p class="cart-drawer__note">Taxes and shipping are calculated at checkout.</p>
+              <form action="/cart" method="post">
+                <button class="button button--primary cart-drawer__checkout" type="submit" name="checkout">Checkout</button>
+              </form>
+              <a class="button button--secondary" href="/cart">View cart</a>
+            </div>
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-cart-drawer-status></p>
+        </dialog>
+      </cart-drawer>
+    </div>
+    <main id="main" tabindex="-1">
+      <div class="shopify-section">
+        <h1>Parts for the repairs you do yourself</h1>
+        <p><a href="#taps">Shop taps and valves</a></p>
+        <p style="min-height: 200vh">Washers, fuses, filters and the other small parts.</p>
+      </div>
+    </main>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+  </body>
+</html>

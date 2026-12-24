@@ -111,7 +111,7 @@
               <p>{{ 'collection.no_matches' | t }}</p>
               <a
                 class="button button--secondary"
-                href="{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by | url_encode }}{% endif %}"
+                href="{{ collection.url }}{% if collection.sort_by != blank %}{% if collection.url contains '?' %}&amp;{% else %}?{% endif %}sort_by={{ collection.sort_by | url_encode }}{% endif %}"
               >
                 {{- 'collection.clear_all' | t -}}
               </a>

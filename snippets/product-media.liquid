@@ -32,7 +32,7 @@
               if media.id == active.id
                 assign loading = 'eager'
               endif
-              assign alt = media.alt | default: product.title | escape
+              assign alt = media.alt | default: product.title
             -%}
             {{
               media.preview_image

@@ -131,6 +131,11 @@ class FacetFilters extends HTMLElement {
 
   render(page, { typing, paging }) {
     const hadFocus = this.contains(document.activeElement);
+    // Links rendered for a section request can carry its section_id. Followed outside this
+    // script (new tab, copied link) they would open the bare section.
+    for (const link of page.querySelectorAll('a[href*="section_id="]')) {
+      link.setAttribute('href', withoutSectionId(link.getAttribute('href')));
+    }
     if (this.form) this.renderGroups(page, typing);
     for (const name of ['grid', 'active', 'count', 'show']) {
       replaceRegion(this, page, `[data-facets-region="${name}"]`);

@@ -40,6 +40,13 @@ class PredictiveSearch extends HTMLElement {
       this.#setExpandedPanel(false);
     }, { signal });
 
+    // Focus moving elsewhere by keyboard closes the panel too, so it never sits on top of another overlay.
+    this.addEventListener('focusout', (event) => {
+      if (!event.relatedTarget || this.contains(event.relatedTarget)) return;
+      this.#dismiss();
+      this.#setExpandedPanel(false);
+    }, { signal });
+
     if (this.toggle) {
       if (fallback) fallback.hidden = true;
       this.toggle.hidden = false;

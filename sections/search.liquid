@@ -23,9 +23,9 @@
 
   {%- if search.performed -%}
     {%- if search.results_count == 0 -%}
-      <p class="search-page__empty">{{ 'search.no_results' | t: terms: search.terms | escape }}</p>
+      <p class="search-page__empty">{{ 'search.no_results' | t: terms: search.terms | escape_once }}</p>
     {%- else -%}
-      <p>{{ 'search.results_for' | t: count: search.results_count, terms: search.terms | escape }}</p>
+      <p>{{ 'search.results_for' | t: count: search.results_count, terms: search.terms | escape_once }}</p>
 
       {%- paginate search.results by section.settings.products_per_page -%}
         {%- capture product_items -%}

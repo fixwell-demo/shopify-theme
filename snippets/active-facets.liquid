@@ -44,7 +44,7 @@
     </ul>
     <a
       class="button button--link"
-      href="{{ results.url }}{% if results.sort_by != blank %}?sort_by={{ results.sort_by | url_encode }}{% endif %}"
+      href="{{ results.url }}{% if results.sort_by != blank %}{% if results.url contains '?' %}&amp;{% else %}?{% endif %}sort_by={{ results.sort_by | url_encode }}{% endif %}"
     >
       {{- 'collection.clear_all' | t -}}
     </a>
