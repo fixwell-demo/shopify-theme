@@ -5,51 +5,93 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
-<h1>{{ 'collections.title' | t }}</h1>
+<div class="collections-page">
+  <h1>{{ 'collections.title' | t }}</h1>
 
-<div
-  class="collections {{ section.settings.grid_item_width }}"
-  style="--grid-gap: {{ section.settings.grid_gap }}px"
->
-  {% for collection in collections %}
-    <a class="collection-card" href="{{ collection.url }}">
-      {% if collection.featured_image %}
-        {% render 'image',
-          class: 'collection-card__image',
-          image: collection.featured_image,
-          width: 600,
-          height: 600,
-          crop: 'center'
-        %}
-      {% endif %}
+  <ul
+    class="collections {{ section.settings.grid_item_width }}"
+    style="--grid-gap: {{ section.settings.grid_gap }}px"
+    role="list"
+  >
+    {%- for collection in collections -%}
+      <li class="collection-card">
+        {%- if collection.featured_image -%}
+          {% render 'image',
+            class: 'collection-card__image',
+            image: collection.featured_image,
+            width: 600,
+            height: 600,
+            crop: 'center'
+          %}
+        {%- endif -%}
 
-      <div class="collection-card__content">
-        <p>{{ collection.title }}</p>
+        <h2 class="collection-card__title">
+          <a class="collection-card__link" href="{{ collection.url }}">{{ collection.title | escape }}</a>
+        </h2>
 
-        {% if collection.description %}
-          <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
-        {% endif %}
-      </div>
-    </a>
-  {% endfor %}
+        {%- if collection.description != blank -%}
+          <p class="collection-card__text">{{ collection.description | strip_html | truncatewords: 15 }}</p>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
 </div>
 
 {% stylesheet %}
+  .collections-page {
+    margin-block: var(--space-8) var(--space-12);
+  }
+
   .collections {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-card-size), 100%), 1fr));
     gap: var(--grid-gap);
+    margin-block-start: var(--space-6);
+    padding: 0;
+    list-style: none;
   }
+
   .collections--compact {
     --collection-card-size: 160px;
   }
+
   .collections--full {
     --collection-card-size: 280px;
   }
+
   .collection-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    width: 100%;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+  }
+
+  .collection-card:has(.collection-card__link:hover) {
+    border-color: var(--color-accent);
+  }
+
+  .collection-card__title {
+    font-size: var(--text-lg);
+  }
+
+  .collection-card__link {
+    text-decoration: none;
+  }
+
+  /* Stretches the title link over the card, so the card is one target and one tab stop. */
+  .collection-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .collection-card__text {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
   }
 {% endstylesheet %}
 

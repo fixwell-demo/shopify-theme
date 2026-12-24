@@ -1,0 +1,44 @@
+{%- if section.blocks.size > 0 -%}
+  <div class="apps">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="apps__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- for block in section.blocks -%}
+      {%- render block -%}
+    {%- endfor -%}
+  </div>
+{%- elsif request.design_mode and section.settings.heading != blank -%}
+  <div class="apps">
+    <h2 class="apps__heading">{{ section.settings.heading | escape }}</h2>
+    <p class="apps__hint">{{ 'product.apps_hint' | t }}</p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .apps {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+  }
+
+  .apps__hint {
+    color: var(--color-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:product.apps.name",
+  "class": "apps-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:product.settings.heading",
+      "default": "Customer reviews"
+    }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "t:product.apps.name" }]
+}
+{% endschema %}

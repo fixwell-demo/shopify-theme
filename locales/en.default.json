@@ -16,8 +16,35 @@
   "cart": {
     "checkout": "Checkout",
     "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
+    "update": "Update cart",
+    "remove": "Remove",
+    "close": "Close cart",
+    "empty": "Your cart is empty.",
+    "continue": "Continue shopping",
+    "subtotal": "Subtotal",
+    "tax_note": "Taxes and shipping are calculated at checkout.",
+    "view_cart": "View cart",
+    "note": "Order note",
+    "each": "each",
+    "line_total": "Line total",
+    "items_label": "Items in your cart",
+    "quantity_label": "Quantity of {{ title }}",
+    "increase_label": "Increase quantity of {{ title }}",
+    "decrease_label": "Decrease quantity of {{ title }}",
+    "remove_label": "Remove {{ title }}",
+    "item_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    },
+    "toggle_label": {
+      "one": "Cart, {{ count }} item",
+      "other": "Cart, {{ count }} items"
+    },
+    "updated": {
+      "one": "Cart updated, {{ count }} item",
+      "other": "Cart updated, {{ count }} items"
+    },
+    "error": "The cart could not be updated. Please try again."
   },
   "customers": {
     "login": {
@@ -64,9 +91,83 @@
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search articles, pages, or products",
+    "label": "Search the store",
+    "placeholder": "Search parts and pages",
     "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "no_results": "No results found for “{{ terms }}”",
+    "results_for": {
+      "one": "{{ count }} result for “{{ terms }}”",
+      "other": "{{ count }} results for “{{ terms }}”"
+    },
+    "results_count": {
+      "one": "{{ count }} suggestion available",
+      "other": "{{ count }} suggestions available"
+    },
+    "suggestions_label": "Search suggestions",
+    "suggestions": "Suggestions",
+    "products": "Products",
+    "collections": "Collections",
+    "pages": "Pages",
+    "articles_and_pages": "Articles and pages",
+    "search_for": "Search for “{{ terms }}”"
+  },
+  "mega_menu": {
+    "menu": "Menu",
+    "close": "Close menu",
+    "navigation": "Main",
+    "view_all": "All {{ title }}"
+  },
+  "collection": {
+    "active_filters": "Active filters",
+    "apply": "Apply filters",
+    "clear_all": "Clear all",
+    "close": "Close",
+    "empty": "There are no products in this collection yet.",
+    "filter_and_sort": "Filter and sort",
+    "highest_price": "The highest price is",
+    "no_matches": "No products match these filters.",
+    "price_from": "From",
+    "price_to": "To",
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "products": "Products",
+    "remove_filter": "Remove filter:",
+    "show_products": {
+      "one": "Show {{ count }} product",
+      "other": "Show {{ count }} products"
+    },
+    "sort_by": "Sort by"
+  },
+  "product": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "available": "In stock",
+    "value_unavailable": "unavailable",
+    "variant": "Variant",
+    "variant_error": "Could not load that option. Please try again.",
+    "quantity": "Quantity",
+    "decrease_quantity": "Decrease quantity",
+    "increase_quantity": "Increase quantity",
+    "show_image": "Show image {{ number }} of {{ total }}",
+    "apps_hint": "Add an app block, such as product reviews, to this section.",
+    "specs": {
+      "material": "Material",
+      "thread_size": "Thread size",
+      "max_pressure": "Maximum pressure",
+      "bar": "{{ value }} bar",
+      "dimensions": "Dimensions",
+      "weight": "Weight",
+      "warranty": "Warranty",
+      "years": {
+        "one": "{{ count }} year",
+        "other": "{{ count }} years"
+      },
+      "compatible_with": "Compatible with",
+      "sku": "SKU",
+      "vendor": "Vendor"
+    }
   }
 }

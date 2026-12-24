@@ -11,10 +11,64 @@
   "sections": {
     "main": {
       "type": "product",
-      "settings": {}
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "specifications": {
+          "type": "specifications",
+          "settings": {
+            "heading": "Specifications"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Parts are sold as described. Fixwell is a fictional store, so nothing is shipped.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "variant_picker",
+        "buy_buttons",
+        "description",
+        "specifications",
+        "text"
+      ],
+      "settings": {
+        "enable_sticky_atc": true
+      }
+    },
+    "reviews": {
+      "type": "apps",
+      "settings": {
+        "heading": "Customer reviews"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "reviews"
   ]
 }

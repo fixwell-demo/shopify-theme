@@ -1,50 +1,275 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'product-form-' | append: section.id
+  assign has_buy_buttons = false
+-%}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+<div class="product" data-product-section>
+  <div class="product__media">
+    {%- render 'product-media', product: product, variant: variant -%}
+  </div>
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
+  <div class="product__info">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when '@app' -%}
+          {%- render block -%}
+
+        {%- when 'title' -%}
+          <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+
+        {%- when 'price' -%}
+          <div class="product__price" {{ block.shopify_attributes }}>
+            <div data-product-region="price">
+              {%- if variant -%}
+                {%- render 'price', price: variant.price, compare_at_price: variant.compare_at_price -%}
+              {%- else -%}
+                <p>{{ 'product.unavailable' | t }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+
+        {%- when 'variant_picker' -%}
+          <div {{ block.shopify_attributes }}>
+            {%- render 'variant-picker', product: product, section_id: section.id -%}
+          </div>
+
+        {%- when 'buy_buttons' -%}
+          {%- assign has_buy_buttons = true -%}
+          <div class="product__buy" {{ block.shopify_attributes }}>
+            <product-form>
+              {%- form 'product', product, id: form_id, class: 'product__form' -%}
+                <div class="product__actions">
+                  <product-quantity class="product__quantity">
+                    <label class="visually-hidden" for="quantity-{{ section.id }}">
+                      {{- 'product.quantity' | t -}}
+                    </label>
+                    <button
+                      type="button"
+                      class="button button--secondary button--icon"
+                      data-quantity-step="-1"
+                      aria-label="{{ 'product.decrease_quantity' | t | escape }}"
+                    >
+                      {%- render 'icon', name: 'minus' -%}
+                    </button>
+                    <input
+                      class="field__input product__quantity-input"
+                      id="quantity-{{ section.id }}"
+                      type="number"
+                      name="quantity"
+                      value="1"
+                      min="1"
+                      step="1"
+                      inputmode="numeric"
+                    >
+                    <button
+                      type="button"
+                      class="button button--secondary button--icon"
+                      data-quantity-step="1"
+                      aria-label="{{ 'product.increase_quantity' | t | escape }}"
+                    >
+                      {%- render 'icon', name: 'plus' -%}
+                    </button>
+                  </product-quantity>
+
+                  <div class="product__submit" data-product-region="buy-buttons">
+                    <input type="hidden" name="id" value="{{ variant.id }}" data-variant-id>
+                    <button
+                      type="submit"
+                      name="add"
+                      class="button button--primary product__add"
+                      data-add-to-cart
+                      {% unless variant.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                      {%- if variant == nil -%}
+                        {{ 'product.unavailable' | t }}
+                      {%- elsif variant.available -%}
+                        {{ 'product.add_to_cart' | t }}
+                      {%- else -%}
+                        {{ 'product.sold_out' | t }}
+                      {%- endif -%}
+                    </button>
+                  </div>
+                </div>
+
+                {%- unless product.has_only_default_variant -%}
+                  <noscript>
+                    <label class="field">
+                      <span class="field__label">{{ 'product.variant' | t }}</span>
+                      <select class="field__input" name="id">
+                        {%- for item in product.variants -%}
+                          <option
+                            value="{{ item.id }}"
+                            {% if item.id == variant.id %}
+                              selected
+                            {% endif %}
+                            {% unless item.available %}
+                              disabled
+                            {% endunless %}
+                          >
+                            {{- item.title | escape }} - {{ item.price | money -}}
+                          </option>
+                        {%- endfor -%}
+                      </select>
+                    </label>
+                  </noscript>
+                {%- endunless -%}
+
+                <p class="product__error" data-product-form-error role="alert" hidden></p>
+
+                {%- if block.settings.show_dynamic_checkout -%}
+                  <div class="product__dynamic-checkout">{{ form | payment_button }}</div>
+                {%- endif -%}
+              {%- endform -%}
+            </product-form>
+          </div>
+
+          <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+          <script src="{{ 'product-quantity.js' | asset_url }}" type="module"></script>
+
+        {%- when 'description' -%}
+          {%- if product.description != blank -%}
+            <div class="product__description rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+          {%- endif -%}
+
+        {%- when 'specifications' -%}
+          <div {{ block.shopify_attributes }}>
+            {%- render 'product-specifications', product: product, variant: variant, heading: block.settings.heading -%}
+          </div>
+
+        {%- when 'text' -%}
+          <div class="product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+
+  {%- if section.settings.enable_sticky_atc and has_buy_buttons -%}
+    {%- render 'sticky-add-to-cart', product: product, variant: variant, form_id: form_id -%}
+  {%- endif -%}
 </div>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+{% stylesheet %}
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+  }
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+  @media (min-width: 990px) {
+    .product {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-12);
+      align-items: start;
+    }
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+    /* A column taller than the screen scrolls with the page, then holds at its bottom edge. */
+    .product__info {
+      position: sticky;
+      top: var(--space-4);
+    }
+  }
 
-    <input type="text" name="quantity" min="1" value="1">
+  .product__info {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+  .product__price {
+    font-size: var(--text-lg);
+  }
+
+  .product__form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .product__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .product__quantity {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .product__quantity-input {
+    width: 4.5rem;
+    text-align: center;
+  }
+
+  .product__submit {
+    display: flex;
+    flex: 1 1 12rem;
+  }
+
+  .product__add {
+    width: 100%;
+  }
+
+  .product__error {
+    color: var(--color-error);
+  }
+
+  product-form:has([data-add-to-cart]:disabled) .product__dynamic-checkout {
+    display: none;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.product",
-  "settings": [],
+  "name": "t:product.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_atc",
+      "label": "t:product.settings.enable_sticky_atc",
+      "default": true
+    }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "title", "name": "t:product.blocks.title", "limit": 1 },
+    { "type": "price", "name": "t:product.blocks.price", "limit": 1 },
+    { "type": "variant_picker", "name": "t:product.blocks.variant_picker", "limit": 1 },
+    {
+      "type": "buy_buttons",
+      "name": "t:product.blocks.buy_buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:product.settings.show_dynamic_checkout",
+          "default": true
+        }
+      ]
+    },
+    { "type": "description", "name": "t:product.blocks.description", "limit": 1 },
+    {
+      "type": "specifications",
+      "name": "t:product.blocks.specifications",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:product.settings.heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:product.blocks.text",
+      "settings": [{ "type": "richtext", "id": "text", "label": "t:product.settings.text" }]
+    }
+  ],
   "disabled_on": {
     "groups": ["header", "footer"]
   }

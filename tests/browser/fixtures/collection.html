@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-sources" content="sections/collection.liquid snippets/facets.liquid snippets/active-facets.liquid snippets/product-card.liquid snippets/price.liquid snippets/pagination.liquid">
+    <title>Collection fixture</title>
+    <!--theme:head-->
+    <script src="/assets/facet-filters.js" type="module"></script>
+  </head>
+  <body>
+    <main id="main" tabindex="-1">
+      <div class="shopify-section">
+        <div class="collection-header">
+          <h1>Plumbing parts</h1>
+          <div class="rte"><p>Fittings, traps and valves from the Fixwell counter in Northbay.</p></div>
+        </div>
+        <facet-filters class="facets-layout facets-layout--sidebar" data-section-id="main" data-collection-url="/collections/plumbing-parts">
+          <div class="facets-layout__toolbar">
+            <p class="facets-layout__count" data-facets-region="count">6 products</p>
+            <button class="button button--secondary facets-layout__open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="FacetsDialog-main" data-facets-open hidden>
+              <svg class="icon icon--filter" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              Filter and sort
+            </button>
+          </div>
+          <div class="facets-layout__sidebar" data-facets-sidebar>
+            <form class="facets" method="get" action="/collections/plumbing-parts" data-facets-form>
+              <div class="facets__groups" data-facets-region="groups">
+                <div class="field facets__sort" data-facet="sort">
+                  <label class="field__label" for="Facets-sort">Sort by</label>
+                  <select class="field__input" id="Facets-sort" name="sort_by">
+                    <option value="manual" selected>Featured</option>
+                    <option value="price-ascending">Price, low to high</option>
+                  </select>
+                </div>
+                <details class="facets__group" data-facet="filter.v.availability" open>
+                  <summary class="facets__summary"><span>Availability</span><svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <fieldset class="facets__fieldset">
+                    <legend class="visually-hidden">Availability</legend>
+                <label class="facets__option">
+                  <input type="checkbox" name="filter.v.availability" value="1" checked>
+                  <span>In stock</span>
+                  <span class="facets__count">(5)</span>
+                </label>
+                <label class="facets__option">
+                  <input type="checkbox" name="filter.v.availability" value="0">
+                  <span>Out of stock</span>
+                  <span class="facets__count">(1)</span>
+                </label>
+                  </fieldset>
+                </details>
+                <details class="facets__group" data-facet="filter.v.vendor">
+                  <summary class="facets__summary"><span>Brand</span><svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <fieldset class="facets__fieldset">
+                    <legend class="visually-hidden">Brand</legend>
+                <label class="facets__option">
+                  <input type="checkbox" name="filter.v.vendor" value="Northbay Brass">
+                  <span>Northbay Brass</span>
+                  <span class="facets__count">(3)</span>
+                </label>
+                <label class="facets__option">
+                  <input type="checkbox" name="filter.v.vendor" value="Harbour">
+                  <span>Harbour</span>
+                  <span class="facets__count">(2)</span>
+                </label>
+                <label class="facets__option">
+                  <input type="checkbox" name="filter.v.vendor" value="Kestrel">
+                  <span>Kestrel</span>
+                  <span class="facets__count">(1)</span>
+                </label>
+                  </fieldset>
+                </details>
+                <details class="facets__group" data-facet="filter.v.price">
+                  <summary class="facets__summary"><span>Price</span><svg class="icon icon--chevron-down" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <fieldset class="facets__fieldset">
+                    <legend class="visually-hidden">Price</legend>
+                    <p class="facets__hint" id="Facets-price-hint">The highest price is $14.00</p>
+                    <div class="facets__range">
+                  <label class="field">
+                    <span class="field__label">From ($)</span>
+                    <input class="field__input" type="number" inputmode="decimal" name="filter.v.price.gte" value="" placeholder="0" min="0" max="14.00" step="0.01" aria-describedby="Facets-price-hint">
+                  </label>
+                  <label class="field">
+                    <span class="field__label">To ($)</span>
+                    <input class="field__input" type="number" inputmode="decimal" name="filter.v.price.lte" value="" placeholder="14.00" min="0" max="14.00" step="0.01" aria-describedby="Facets-price-hint">
+                  </label>
+                    </div>
+                  </fieldset>
+                </details>
+              </div>
+              <button class="button button--primary facets__apply" type="submit" data-facets-apply>Apply filters</button>
+            </form>
+          </div>
+          <dialog class="drawer drawer--left" id="FacetsDialog-main" aria-labelledby="FacetsTitle-main" scroll-lock data-facets-dialog>
+            <div class="drawer__header">
+              <h2 id="FacetsTitle-main">Filter and sort</h2>
+              <button class="button button--icon" type="button" data-facets-close><svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="visually-hidden">Close</span></button>
+            </div>
+            <div class="drawer__body" data-facets-slot></div>
+            <div class="drawer__footer">
+              <button class="button button--primary facets-layout__show" type="button" data-facets-close>
+                <span data-facets-region="show" aria-live="polite">Show 6 products</span>
+              </button>
+            </div>
+          </dialog>
+          <div class="facets-layout__results">
+            <div data-facets-region="active">
+              <div class="active-facets">
+                <ul class="active-facets__list" role="list" aria-label="Active filters">
+                  <li>
+                    <a class="active-facets__chip" href="/collections/plumbing-parts">
+                      <span class="visually-hidden">Remove filter:</span>
+                      <span>Availability: In stock</span>
+                      <svg class="icon icon--close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                    </a>
+                  </li>
+                </ul>
+                <a class="button button--link" href="/collections/plumbing-parts">Clear all</a>
+              </div>
+            </div>
+            <div class="facets-layout__grid" data-facets-region="grid" tabindex="-1">
+              <h2 class="visually-hidden">Products</h2>
+              <ul class="product-grid" role="list">
+            <li>
+              <article class="product-card">
+                <div class="product-card__media"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27660%27%20height%3D%27660%27%3E%3Crect%20width%3D%27660%27%20height%3D%27660%27%20fill%3D%27%23D8D3C8%27/%3E%3C/svg%3E" alt="Compression elbow 15 mm" width="660" height="660"></div>
+                <h3 class="product-card__title"><a class="product-card__link" href="/collections/plumbing-parts/products/part-1">Compression elbow 15 mm</a></h3>
+                <p class="product-card__vendor">Northbay Brass</p>
+                <span class="price"><span class="price__current">$3.40</span></span>
+              </article>
+            </li>
+            <li>
+              <article class="product-card">
+                <div class="product-card__media"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27660%27%20height%3D%27660%27%3E%3Crect%20width%3D%27660%27%20height%3D%27660%27%20fill%3D%27%23D8D3C8%27/%3E%3C/svg%3E" alt="Basin trap 32 mm" width="660" height="660"></div>
+                <h3 class="product-card__title"><a class="product-card__link" href="/collections/plumbing-parts/products/part-2">Basin trap 32 mm</a></h3>
+                <p class="product-card__vendor">Harbour</p>
+                <span class="price"><span class="price__current">$7.20</span></span>
+              </article>
+            </li>
+            <li>
+              <article class="product-card">
+                <div class="product-card__media"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27660%27%20height%3D%27660%27%3E%3Crect%20width%3D%27660%27%20height%3D%27660%27%20fill%3D%27%23D8D3C8%27/%3E%3C/svg%3E" alt="Stopcock 22 mm" width="660" height="660"></div>
+                <h3 class="product-card__title"><a class="product-card__link" href="/collections/plumbing-parts/products/part-3">Stopcock 22 mm</a></h3>
+                <p class="product-card__vendor">Northbay Brass</p>
+                <span class="price"><span class="price__current">$12.80</span></span>
+              </article>
+            </li>
+            <li>
+              <article class="product-card">
+                <div class="product-card__media"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27660%27%20height%3D%27660%27%3E%3Crect%20width%3D%27660%27%20height%3D%27660%27%20fill%3D%27%23D8D3C8%27/%3E%3C/svg%3E" alt="Flexible tap connector" width="660" height="660"></div>
+                <h3 class="product-card__title"><a class="product-card__link" href="/collections/plumbing-parts/products/part-4">Flexible tap connector</a></h3>
+                <p class="product-card__vendor">Harbour</p>
+                <span class="price"><span class="price__current">$5.10</span></span>
+              </article>
+            </li>
+            <li>
+              <article class="product-card">
+                <div class="product-card__media"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27660%27%20height%3D%27660%27%3E%3Crect%20width%3D%27660%27%20height%3D%27660%27%20fill%3D%27%23D8D3C8%27/%3E%3C/svg%3E" alt="Ball valve 15 mm" width="660" height="660"></div>
+                <h3 class="product-card__title"><a class="product-card__link" href="/collections/plumbing-parts/products/part-5">Ball valve 15 mm</a></h3>
+                <p class="product-card__vendor">Kestrel</p>
+                <span class="price"><span class="price__current">$9.60</span></span>
+              </article>
+            </li>
+            <li>
+              <article class="product-card">
+                <div class="product-card__media"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27660%27%20height%3D%27660%27%3E%3Crect%20width%3D%27660%27%20height%3D%27660%27%20fill%3D%27%23D8D3C8%27/%3E%3C/svg%3E" alt="Fill valve for cisterns" width="660" height="660"></div>
+                <h3 class="product-card__title"><a class="product-card__link" href="/collections/plumbing-parts/products/part-6">Fill valve for cisterns</a></h3>
+                <p class="product-card__vendor">Northbay Brass</p>
+                <span class="price"><span class="price__current">$14.00</span></span>
+              </article>
+            </li>
+              </ul>
+            </div>
+          </div>
+        </facet-filters>
+      </div>
+    </main>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+  </body>
+</html>

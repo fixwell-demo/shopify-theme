@@ -1,0 +1,133 @@
+{% doc %}
+  Product gallery: one large image at a time, with thumbnail buttons when there are several.
+
+  @param {product} product
+  @param {variant} [variant] - Its featured media is shown first
+
+  @example
+  {% render 'product-media', product: product, variant: variant %}
+{% enddoc %}
+
+{%- liquid
+  assign active = variant.featured_media | default: product.featured_media
+  assign total = product.media.size
+-%}
+
+<product-media class="product-media">
+  <div class="product-media__region" data-product-region="media">
+    {%- if total == 0 -%}
+      {{ 'product-1' | placeholder_svg_tag: 'product-media__placeholder' }}
+    {%- else -%}
+      <div class="product-media__stage">
+        {%- for media in product.media -%}
+          <div
+            class="product-media__item"
+            data-media-id="{{ media.id }}"
+            {% unless media.id == active.id %}
+              hidden
+            {% endunless %}
+          >
+            {%- liquid
+              assign loading = 'lazy'
+              if media.id == active.id
+                assign loading = 'eager'
+              endif
+              assign alt = media.alt | default: product.title | escape
+            -%}
+            {{
+              media.preview_image
+              | image_url: width: 1600
+              | image_tag:
+                widths: '375, 550, 750, 990, 1200, 1600',
+                sizes: '(min-width: 990px) 50vw, 100vw',
+                loading: loading,
+                alt: alt
+            }}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if total > 1 -%}
+        <ul class="product-media__thumbnails" role="list">
+          {%- for media in product.media -%}
+            <li>
+              <button
+                type="button"
+                class="product-media__thumbnail"
+                data-media-thumbnail="{{ media.id }}"
+                aria-label="{{ 'product.show_image' | t: number: forloop.index, total: total | escape }}"
+                {% if media.id == active.id %}
+                  aria-current="true"
+                {% endif %}
+              >
+                {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</product-media>
+
+<script src="{{ 'product-media.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .product-media,
+  .product-media__region {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .product-media__stage,
+  .product-media__placeholder {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+  }
+
+  .product-media__item,
+  .product-media__placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .product-media__item > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-media__thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  product-media:not(:defined) .product-media__thumbnails {
+    display: none;
+  }
+
+  .product-media__thumbnail {
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .product-media__thumbnail[aria-current='true'] {
+    border: 2px solid var(--color-accent);
+  }
+
+  .product-media__thumbnail > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+{% endstylesheet %}

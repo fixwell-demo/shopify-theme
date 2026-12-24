@@ -1,37 +1,111 @@
 {% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
+  The /cart page. Everything here works without JavaScript through the cart form post.
 
   https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
 {% endcomment %}
 
-<h1>{{ 'cart.title' | t }}</h1>
+<div class="cart-page">
+  <h1>{{ 'cart.title' | t }}</h1>
 
-<form action="{{ routes.cart_url }}" method="post">
-  <table>
-    {% for item in cart.items %}
-      <tr>
-        <td>
-          {% render 'image', image: item.image, url: item.url %}
-        </td>
-        <td>
-          <p>{{ item.product.title }}</p>
-          {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-        </td>
-        <td>
-          <input type="text" name="updates[]" value="{{ item.quantity }}">
-          <input type="submit" value="{{ 'cart.update' | t }}">
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
+  {%- if cart.item_count > 0 -%}
+    <form class="cart-page__form" action="{{ routes.cart_url }}" method="post">
+      <ul class="cart-lines cart-page__lines" role="list" aria-label="{{ 'cart.items_label' | t }}">
+        {%- for item in cart.items -%}
+          {% render 'cart-line-item', item: item, index: forloop.index, context: 'page' %}
+        {%- endfor -%}
+      </ul>
 
-  <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-</form>
+      <div class="cart-page__summary">
+        {%- if section.settings.show_note -%}
+          <div class="field">
+            <label class="field__label" for="CartNote">{{ 'cart.note' | t }}</label>
+            <textarea class="field__input" id="CartNote" name="note" rows="3">{{ cart.note | escape }}</textarea>
+          </div>
+        {%- endif -%}
+
+        <p class="cart-page__subtotal">
+          <span>{{ 'cart.subtotal' | t }}</span>
+          <span>{{ cart.total_price | money }}</span>
+        </p>
+        {%- if section.settings.show_tax_note -%}
+          <p class="cart-page__tax-note">{{ 'cart.tax_note' | t }}</p>
+        {%- endif -%}
+
+        {% # Update comes first so that Enter in a quantity field updates instead of checking out. %}
+        <button class="button button--secondary" type="submit" name="update">{{ 'cart.update' | t }}</button>
+        <button class="button button--primary" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+      </div>
+    </form>
+  {%- else -%}
+    <div class="cart-page__empty">
+      <p>{{ 'cart.empty' | t }}</p>
+      <a class="button button--primary" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue' | t }}</a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .cart-page {
+    padding-block: var(--space-8);
+  }
+
+  .cart-page__form {
+    display: grid;
+    gap: var(--space-6);
+    margin-block-start: var(--space-4);
+  }
+
+  .cart-page__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .cart-page__subtotal {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .cart-page__tax-note {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .cart-page__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-block-start: var(--space-4);
+  }
+
+  @media (min-width: 990px) {
+    .cart-page__form {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.cart",
-  "settings": []
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_note",
+      "label": "t:cart.show_note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tax_note",
+      "label": "t:cart.show_tax_note",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

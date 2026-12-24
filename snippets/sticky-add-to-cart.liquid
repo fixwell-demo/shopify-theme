@@ -1,0 +1,93 @@
+{% doc %}
+  Bar fixed to the bottom of the screen while the main add to cart button is out of view.
+  Its button submits the main product form, so it needs <product-form> on the page.
+
+  @param {product} product
+  @param {variant} [variant] - Nil when the chosen combination does not exist
+  @param {string} form_id - Id of the main product form
+
+  @example
+  {% render 'sticky-add-to-cart', product: product, variant: variant, form_id: form_id %}
+{% enddoc %}
+
+<sticky-add-to-cart class="sticky-atc" hidden inert>
+  <div class="sticky-atc__inner" data-product-region="sticky">
+    <div class="sticky-atc__details">
+      <p class="sticky-atc__title">{{ product.title | escape }}</p>
+      <p class="sticky-atc__meta">
+        {%- if variant and product.has_only_default_variant == false -%}
+          <span class="sticky-atc__variant">{{ variant.title | escape }}</span>
+        {%- endif -%}
+        {%- if variant -%}
+          {%- render 'price', price: variant.price, compare_at_price: variant.compare_at_price -%}
+        {%- endif -%}
+      </p>
+    </div>
+    <button
+      type="submit"
+      name="add"
+      form="{{ form_id }}"
+      class="button button--primary sticky-atc__button"
+      data-sticky-button
+      {% unless variant.available %}
+        disabled
+      {% endunless %}
+    >
+      {%- if variant == nil -%}
+        {{ 'product.unavailable' | t }}
+      {%- elsif variant.available -%}
+        {{ 'product.add_to_cart' | t }}
+      {%- else -%}
+        {{ 'product.sold_out' | t }}
+      {%- endif -%}
+    </button>
+  </div>
+</sticky-add-to-cart>
+
+<script src="{{ 'sticky-add-to-cart.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .sticky-atc {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-header);
+    display: block;
+    padding: var(--space-3) var(--page-margin);
+    padding-block-end: max(var(--space-3), env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .sticky-atc__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+
+  .sticky-atc__details {
+    min-width: 0;
+  }
+
+  .sticky-atc__title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sticky-atc__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .sticky-atc__button {
+    flex-shrink: 0;
+  }
+{% endstylesheet %}

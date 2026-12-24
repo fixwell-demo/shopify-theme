@@ -1,11 +1,129 @@
 {% doc %}
-  The search control in the header.
+  The search control in the header, with suggestions while typing. Rendered once per page.
+  Without JavaScript it is a plain search form (a link to the search page on small screens).
 
   @example
   {% render 'header-search' %}
 {% enddoc %}
 
-<a class="button button--icon" href="{{ routes.search_url }}">
-  {% render 'icon', name: 'search' %}
-  <span class="visually-hidden">{{ 'general.search_label' | t }}</span>
-</a>
+<predictive-search class="header-search">
+  <a class="button button--icon header-search__fallback" href="{{ routes.search_url }}" data-search-fallback>
+    {% render 'icon', name: 'search' %}
+    <span class="visually-hidden">{{ 'general.search_label' | t }}</span>
+  </a>
+
+  <button
+    type="button"
+    class="button button--icon header-search__toggle"
+    aria-expanded="false"
+    aria-controls="header-search-form"
+    data-search-toggle
+    hidden
+  >
+    {% render 'icon', name: 'search' %}
+    <span class="visually-hidden">{{ 'general.search_label' | t }}</span>
+  </button>
+
+  <form
+    id="header-search-form"
+    class="header-search__form"
+    action="{{ routes.search_url }}"
+    method="get"
+    role="search"
+  >
+    <label class="visually-hidden" for="header-search-input">{{ 'general.search_label' | t }}</label>
+    <input
+      id="header-search-input"
+      class="field__input header-search__input"
+      type="search"
+      name="q"
+      placeholder="{{ 'search.placeholder' | t | escape }}"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="header-search-results"
+      aria-autocomplete="list"
+    >
+    <button type="submit" class="button button--icon button--secondary">
+      {% render 'icon', name: 'search' %}
+      <span class="visually-hidden">{{ 'search.submit' | t }}</span>
+    </button>
+
+    <div id="header-search-results" class="header-search__results" tabindex="-1" data-predictive-container hidden></div>
+  </form>
+</predictive-search>
+
+<script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .header-search__form {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: var(--z-overlay);
+    display: none;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--page-margin);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-background);
+  }
+
+  .header-search[open] .header-search__form {
+    display: flex;
+  }
+
+  .header-search .header-search__input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header-search[aria-busy='true'] .header-search__input {
+    cursor: progress;
+  }
+
+  .header-search__results {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-overlay);
+    text-align: start;
+  }
+
+  @media (min-width: 990px) {
+    .header-search {
+      position: relative;
+    }
+
+    .header-search .header-search__fallback,
+    .header-search .header-search__toggle {
+      display: none;
+    }
+
+    .header-search__form {
+      position: static;
+      display: flex;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    .header-search .header-search__input {
+      width: 16rem;
+    }
+
+    .header-search__results {
+      left: auto;
+      width: 26rem;
+    }
+  }
+{% endstylesheet %}

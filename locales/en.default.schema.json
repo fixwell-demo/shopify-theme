@@ -88,5 +88,54 @@
       "subtitle": "Subtitle",
       "normal": "Normal text"
     }
+  },
+  "mega_menu": {
+    "logo": "Logo",
+    "logo_width": "Logo width",
+    "sticky": "Keep the header at the top when scrolling",
+    "promo": "Promo card",
+    "menu_item": "Menu item",
+    "menu_item_info": "The exact title of the top-level menu item whose panel shows this card",
+    "image": "Image",
+    "heading": "Heading",
+    "text": "Text",
+    "link": "Link",
+    "link_label": "Link label"
+  },
+  "collection": {
+    "enable_filtering": "Enable filtering",
+    "enable_sorting": "Enable sorting",
+    "products_per_page": "Products per page"
+  },
+  "product": {
+    "name": "Product",
+    "apps": {
+      "name": "Apps"
+    },
+    "blocks": {
+      "title": "Title",
+      "price": "Price",
+      "variant_picker": "Variant picker",
+      "buy_buttons": "Buy buttons",
+      "description": "Description",
+      "specifications": "Specifications",
+      "text": "Text"
+    },
+    "settings": {
+      "enable_sticky_atc": "Show the sticky add to cart bar",
+      "show_dynamic_checkout": "Show dynamic checkout buttons",
+      "heading": "Heading",
+      "text": "Text"
+    }
+  },
+  "cart": {
+    "drawer_name": "Cart drawer",
+    "show_tax_note": "Show the tax and shipping note",
+    "empty_text": "Text shown when the cart is empty",
+    "show_note": "Show the order note field"
+  },
+  "search": {
+    "predictive_name": "Predictive search",
+    "products_per_page": "Results per page"
   }
 }
