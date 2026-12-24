@@ -13,6 +13,16 @@ const DEFAULT_IMAGE_BASE = 'https://raw.githubusercontent.com/fixwell-demo/shopi
 
 const count = (number, noun) => `${number} ${noun}${number === 1 ? '' : 's'}`;
 
+function pruneLine(catalog, number) {
+  const types = catalog.metaobjectDefinitions.map((definition) => definition.type).join(' and ');
+  return `${number}. delete products, collections, ${types} entries the catalogue does not list, and unlisted items in its menus (other menus are left alone)`;
+}
+
+function assertValid(catalog) {
+  const problems = validateCatalog(catalog);
+  if (problems.length) throw new Error(`data/catalog.json is not valid:\n  ${problems.join('\n  ')}`);
+}
+
 export function planSeed(catalog, { prune = false } = {}) {
   const variants = catalog.products.reduce((total, product) => total + product.variants.length, 0);
   const steps = [
@@ -24,12 +34,16 @@ export function planSeed(catalog, { prune = false } = {}) {
     count(catalog.menus.length, 'menu'),
   ];
   return {
-    lines: [...steps.map((step, index) => `${index + 1}. ${step}`), ...(prune ? ['7. delete what the catalogue does not list'] : [])],
+    lines: [...steps.map((step, index) => `${index + 1}. ${step}`), ...(prune ? [pruneLine(catalog, steps.length + 1)] : [])],
     summary: steps.join(', '),
   };
 }
 
 export async function runSeed({ catalog, client, prune = false, log = console.log, imageBase = DEFAULT_IMAGE_BASE, imageHashes = {} }) {
+  // An emptied or half-written catalogue must not wipe the store.
+  if (prune && catalog?.products?.length === 0) throw new Error('Refusing to prune: the catalogue has no products');
+  assertValid(catalog);
+
   async function run(operation) {
     try {
       return await client.request(operation.query, operation.variables);
@@ -66,10 +80,12 @@ export async function runSeed({ catalog, client, prune = false, log = console.lo
 
   const menus = (await run(ops.readMenus())).menus.nodes;
 
-  const strays = { products: [], metaobjects: [] };
+  const strays = { products: [], collections: [], metaobjects: [] };
   if (prune) {
     const products = new Set(catalog.products.map((product) => product.handle));
     strays.products = (await all(ops.listProducts, 'products')).filter((node) => !products.has(node.handle));
+    const collections = new Set(catalog.collections.map((collection) => collection.handle));
+    strays.collections = (await all(ops.listCollections, 'collections')).filter((node) => !collections.has(node.handle));
     for (const { type } of catalog.metaobjectDefinitions) {
       const wanted = new Set(catalog.metaobjects.filter((entry) => entry.type === type).map((entry) => entry.handle));
       const found = await all((after) => ops.listMetaobjects(type, after), 'metaobjects');
@@ -77,6 +93,7 @@ export async function runSeed({ catalog, client, prune = false, log = console.lo
     }
     const lines = [
       ...strays.products.map((node) => `product ${node.handle}`),
+      ...strays.collections.map((node) => `collection ${node.handle}`),
       ...strays.metaobjects.map((node) => `${node.type} ${node.handle}`),
       ...catalog.menus.flatMap((menu) => {
         const found = menus.find((candidate) => candidate.handle === menu.handle);
@@ -126,6 +143,7 @@ export async function runSeed({ catalog, client, prune = false, log = console.lo
   log('Products');
   for (const product of catalog.products) {
     const existing = (await run(ops.readProduct(product.handle))).productByIdentifier;
+    await write(ops.deleteStaleSpecs(product, existing));
     const data = await write(
       ops.setProduct(product, {
         definitions: catalog.metafieldDefinitions,
@@ -148,40 +166,64 @@ export async function runSeed({ catalog, client, prune = false, log = console.lo
 
   // Deletions come last: a run that fails earlier has removed nothing.
   for (const node of strays.products) await write(ops.deleteProduct(node));
+  for (const node of strays.collections) await write(ops.deleteCollection(node));
   for (const node of strays.metaobjects) await write(ops.deleteMetaobject(node));
 }
 
-function hashImages(catalog) {
-  return Object.fromEntries(
-    catalog.products.map((product) => [product.handle, createHash('sha256').update(readFileSync(new URL(product.image, ROOT))).digest('hex').slice(0, 8)]),
-  );
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+
+/**
+ * Shopify copies each picture from the image base, while the hash in its file name comes from the
+ * local file. If the two differ the store would keep the wrong picture under the right name for good.
+ */
+async function verifyImages(catalog, imageBase, fetch) {
+  const hashes = {};
+  const wrong = [];
+  for (const { handle, image } of catalog.products) {
+    hashes[handle] = hash(readFileSync(new URL(image, ROOT)));
+    try {
+      const response = await fetch(new URL(image, imageBase).href);
+      if (!response.ok) wrong.push(`${image} (HTTP ${response.status})`);
+      else if (hash(Buffer.from(await response.arrayBuffer())) !== hashes[handle]) wrong.push(`${image} (differs from the local file)`);
+    } catch {
+      wrong.push(`${image} (could not be fetched)`);
+    }
+  }
+  if (wrong.length) {
+    throw new Error(`Images on the image base do not match:\n  ${wrong.join('\n  ')}\nmerge the images to the image base first, or set SEED_IMAGE_BASE`);
+  }
+  return hashes;
+}
+
+function assertEnv(env) {
+  const missing = [];
+  if (!env.SHOPIFY_FLAG_STORE) missing.push('SHOPIFY_FLAG_STORE');
+  if (!env.SHOPIFY_ADMIN_TOKEN && !(env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET)) {
+    missing.push('SHOPIFY_ADMIN_TOKEN (or SHOPIFY_CLIENT_ID with SHOPIFY_CLIENT_SECRET)');
+  }
+  if (missing.length) throw new Error(`Missing environment variable: ${missing.join(', ')}`);
 }
 
 async function connect(env, fetch) {
   const store = env.SHOPIFY_FLAG_STORE;
-  const missing = [];
-  if (!store) missing.push('SHOPIFY_FLAG_STORE');
-  const useCredentials = !env.SHOPIFY_ADMIN_TOKEN && env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET;
-  if (!env.SHOPIFY_ADMIN_TOKEN && !useCredentials) {
-    missing.push('SHOPIFY_ADMIN_TOKEN (or SHOPIFY_CLIENT_ID with SHOPIFY_CLIENT_SECRET)');
-  }
-  if (missing.length) throw new Error(`Missing environment variable: ${missing.join(', ')}`);
+  const useCredentials = !env.SHOPIFY_ADMIN_TOKEN;
   const token = useCredentials
     ? await fetchAccessToken({ store, clientId: env.SHOPIFY_CLIENT_ID, clientSecret: env.SHOPIFY_CLIENT_SECRET, fetch })
     : env.SHOPIFY_ADMIN_TOKEN;
   return createAdminClient({ store, token, apiVersion: ops.API_VERSION, fetch });
 }
 
+const loadRepoCatalog = () => loadCatalog(fileURLToPath(new URL('data/catalog.json', ROOT)));
+
 /** Returns the exit code. */
-export async function main(argv, env, { fetch = globalThis.fetch, log = console.log, error = console.error } = {}) {
+export async function main(argv, env, { fetch = globalThis.fetch, log = console.log, error = console.error, load = loadRepoCatalog } = {}) {
   try {
     const { values } = parseArgs({
       args: argv,
       options: { apply: { type: 'boolean' }, prune: { type: 'boolean' }, 'image-base': { type: 'string' } },
     });
-    const catalog = loadCatalog(fileURLToPath(new URL('data/catalog.json', ROOT)));
-    const problems = validateCatalog(catalog);
-    if (problems.length) throw new Error(`data/catalog.json is not valid:\n  ${problems.join('\n  ')}`);
+    const catalog = load();
+    assertValid(catalog);
 
     const { lines, summary } = planSeed(catalog, values);
     if (!values.apply) {
@@ -190,14 +232,10 @@ export async function main(argv, env, { fetch = globalThis.fetch, log = console.
       return 0;
     }
     const base = values['image-base'] || env.SEED_IMAGE_BASE || DEFAULT_IMAGE_BASE;
-    await runSeed({
-      catalog,
-      client: await connect(env, fetch),
-      prune: values.prune,
-      log,
-      imageBase: base.endsWith('/') ? base : `${base}/`,
-      imageHashes: hashImages(catalog),
-    });
+    const imageBase = base.endsWith('/') ? base : `${base}/`;
+    assertEnv(env);
+    const imageHashes = await verifyImages(catalog, imageBase, fetch);
+    await runSeed({ catalog, client: await connect(env, fetch), prune: values.prune, log, imageBase, imageHashes });
     log(`Done: ${summary}.`);
     return 0;
   } catch (failure) {

@@ -150,3 +150,24 @@ test('unlisted menu items are kept unless pruning', () => {
   assert.equal(variables.handle, undefined);
   assert.deepEqual(ops.strayMenuItems(footer.items, existingFooter().items, 'footer'), ['footer > Old link']);
 });
+
+test('an existing variant is claimed once: SKU first, then option combination', () => {
+  const colour = { ...tap, options: [{ name: 'Colour', values: ['Blue', 'Red'] }], variants: [
+    { options: ['Blue'], sku: 'S1', price: '1.00', compareAtPrice: null, inventory: 1 },
+    { options: ['Red'], sku: 'S3', price: '1.00', compareAtPrice: null, inventory: 1 },
+  ] };
+  const node = (id, sku, value) => ({ id, sku, selectedOptions: [{ name: 'Colour', value }] });
+  const existing = { ...existingTap('x'), variants: { nodes: [node('pv1', 'S1', 'Red'), node('pv2', 'S2', 'Blue')] } };
+  const { input } = ops.setProduct(colour, { ...options, existing }).variables;
+  // S1 keeps its own node; S3 may not take it again through "Red".
+  assert.deepEqual(input.variants.map((variant) => variant.id), ['pv1', undefined]);
+});
+
+test('only an image that is still processing is reused without a URL', () => {
+  const withMedia = (mediaContentType, status) => ({ ...existingTap('x'), media: { nodes: [{ id: 'm9', mediaContentType, status }] } });
+  const files = (existing) => ops.setProduct(tap, { ...options, existing }).variables.input.files;
+  assert.equal(files(withMedia('VIDEO', 'PROCESSING'))[0].filename, 'tap-abc123.png');
+  assert.equal(files(withMedia('MODEL_3D', 'READY'))[0].filename, 'tap-abc123.png');
+  assert.equal(files(withMedia('IMAGE', 'FAILED'))[0].filename, 'tap-abc123.png');
+  assert.deepEqual(files(withMedia('IMAGE', 'PROCESSING')), [{ id: 'm9' }]);
+});

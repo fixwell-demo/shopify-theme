@@ -30,13 +30,73 @@ export function loadCatalog(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const KINDS = {
+  string: [(value) => typeof value === 'string', 'a string'],
+  'string?': [(value) => value === undefined || typeof value === 'string', 'a string'],
+  'string|null?': [(value) => value == null || typeof value === 'string', 'a string'],
+  'string|null': [(value) => value === null || typeof value === 'string', 'a string or null'],
+  number: [Number.isFinite, 'a number'],
+  strings: [(value) => Array.isArray(value) && value.every((entry) => typeof entry === 'string'), 'an array of strings'],
+  'strings?': [(value) => value === undefined || KINDS.strings[0](value), 'an array of strings'],
+  object: [isObject, 'an object'],
+};
+
+/** Every key the seed reads, checked for presence and type. */
+function shapeProblems(catalog) {
+  const problems = [];
+  const check = (value, at, keys) => {
+    for (const [key, kind] of Object.entries(keys)) {
+      const [accepts, noun] = KINDS[kind];
+      if (!accepts(value[key])) problems.push(`${at}: ${key} must be ${noun}`);
+    }
+  };
+  const each = (list, at, key, visit) => {
+    if (!Array.isArray(list)) return problems.push(at ? `${at}: ${key} must be an array` : `"${key}" must be an array`);
+    return list.forEach((entry, index) => {
+      const name = entry?.handle ?? entry?.type ?? entry?.key ?? `${key}[${index}]`;
+      if (isObject(entry)) visit(entry, typeof name === 'string' ? name : `${key}[${index}]`, index);
+      else problems.push(`${at ? `${at}: ` : ''}${key}[${index}] must be an object`);
+    });
+  };
+  const strings = (...keys) => Object.fromEntries(keys.map((key) => [key, 'string']));
+  const top = (key, visit) => each(catalog?.[key], '', key, visit);
+
+  top('metafieldDefinitions', (entry, at) => check(entry, at, strings('ownerType', 'namespace', 'key', 'name', 'type', 'description')));
+  top('metaobjectDefinitions', (entry, at) => {
+    check(entry, at, strings('type', 'name', 'displayNameKey'));
+    if (entry.onlineStore !== undefined && typeof entry.onlineStore?.urlHandle !== 'string') problems.push(`${at}: onlineStore needs a urlHandle`);
+    each(entry.fields, at, 'fields', (field) => check(field, `${at}.${field.key}`, { ...strings('key', 'name', 'type'), choices: 'strings?' }));
+  });
+  top('metaobjects', (entry, at) => check(entry, at, { ...strings('type', 'handle'), fields: 'object' }));
+  top('collections', (entry, at) => check(entry, at, { ...strings('handle', 'title', 'descriptionHtml'), rule: 'object' }));
+  top('products', (product, at) => {
+    check(product, at, { ...strings('handle', 'title', 'descriptionHtml', 'vendor', 'productType', 'image'), tags: 'strings', metafields: 'object' });
+    each(product.options, at, 'options', (option) => check(option, `${at} ${option.name}`, { name: 'string', values: 'strings' }));
+    each(product.variants, at, 'variants', (variant, _, index) =>
+      check(variant, `${at} variant ${index + 1}`, { options: 'strings', sku: 'string', price: 'string', compareAtPrice: 'string|null', inventory: 'number' }),
+    );
+  });
+  const items = (list, at) =>
+    each(list, at, 'items', (item) => {
+      check(item, at, { title: 'string', collection: 'string|null?', product: 'string?', url: 'string?' });
+      if (item.items !== undefined) items(item.items, at);
+    });
+  top('menus', (menu, at) => {
+    check(menu, at, strings('handle', 'title'));
+    items(menu.items, at);
+  });
+  return problems;
+}
+
 /** Returns a list of problems; an empty list means the catalogue can be seeded. */
 export function validateCatalog(catalog) {
   const problems = [];
   const report = (message) => problems.push(message);
-  const sections = ['metafieldDefinitions', 'metaobjectDefinitions', 'metaobjects', 'collections', 'products', 'menus'];
-  const missing = sections.filter((key) => !Array.isArray(catalog?.[key]));
-  if (missing.length) return missing.map((key) => `"${key}" must be an array`);
+  // Everything below may rely on the shape, so a malformed catalogue stops here.
+  const malformed = shapeProblems(catalog);
+  if (malformed.length) return malformed;
 
   const checkHandles = (label, entries, key = 'handle') => {
     const seen = new Set();
@@ -93,10 +153,9 @@ export function validateCatalog(catalog) {
     for (const key of ['title', 'descriptionHtml', 'vendor', 'productType']) {
       if (!isText(product[key])) report(`${at}: ${key} is required`);
     }
-    if (!Array.isArray(product.tags)) report(`${at}: tags must be an array`);
     if (product.image !== `data/images/${at}.png`) report(`${at}: image must be data/images/${at}.png`);
 
-    const { options = [], variants = [] } = product;
+    const { options, variants } = product;
     if (options.length > 3) report(`${at}: at most 3 options`);
     for (const option of options) {
       if (new Set(option.values).size !== option.values.length) report(`${at}: ${option.name} repeats a value`);
@@ -122,7 +181,7 @@ export function validateCatalog(catalog) {
       if (!Number.isInteger(inventory) || inventory < 0) report(`${sku}: inventory must be a whole number, 0 or more`);
     }
 
-    for (const [key, value] of Object.entries(product.metafields ?? {})) {
+    for (const [key, value] of Object.entries(product.metafields)) {
       const definition = metafields.get(key);
       if (!definition) report(`${at}: metafield "${key}" is not defined`);
       else if (!TYPE_CHECKS[definition.type]?.(value)) report(`${at}: ${key} is not a valid ${definition.type}`);

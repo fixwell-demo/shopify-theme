@@ -4,9 +4,9 @@
 // Built against GraphQL Admin API 2026-10, checked on 2026-12-24 against that version's schema and
 // https://shopify.dev/docs/api/admin-graphql/latest/ :
 //   mutations/{productSet, productDelete, collectionCreate, collectionUpdate, menuCreate, menuUpdate,
-//     publishablePublish, metafieldDefinitionCreate, metafieldDefinitionUpdate,
+//     collectionDelete, metafieldsDelete, publishablePublish, metafieldDefinitionCreate, metafieldDefinitionUpdate,
 //     metaobjectDefinitionCreate, metaobjectDefinitionUpdate, metaobjectUpsert, metaobjectDelete}
-//   queries/{products, productByIdentifier, collectionByIdentifier, menus, publications, locations,
+//   queries/{collections, products, productByIdentifier, collectionByIdentifier, menus, publications, locations,
 //     metafieldDefinitions, metaobjectDefinitionByType, metaobjects}
 //   https://shopify.dev/docs/apps/build/custom-data/metafields/list-of-data-types
 //   https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant
@@ -68,13 +68,19 @@ export const readProduct = (handle) =>
     id
     options { id name optionValues { id name } }
     variants(first: 100) { nodes { id sku selectedOptions { name value } } }
-    media(first: 20) { nodes { id status ... on MediaImage { image { url } } } }
+    media(first: 20) { nodes { id status mediaContentType ... on MediaImage { image { url } } } }
+    metafields(first: 100, namespace: "${NAMESPACE}") { nodes { key } }
   }
 }`, { identifier: { handle } });
 
 export const listProducts = (after = null) =>
   op('products', `query SeedProducts($after: String) {
   products(first: 250, after: $after) { nodes { id handle } pageInfo { hasNextPage endCursor } }
+}`, { after });
+
+export const listCollections = (after = null) =>
+  op('collections', `query SeedCollections($after: String) {
+  collections(first: 250, after: $after) { nodes { id handle } pageInfo { hasNextPage endCursor } }
 }`, { after });
 
 export const listMetaobjects = (type, after = null) =>
@@ -285,6 +291,11 @@ export const publish = (handle, id, publicationId) =>
   publishablePublish(id: $id, input: $input) { ${USER_ERRORS} }
 }`, { id, input: [{ publicationId }] });
 
+export const deleteCollection = ({ id, handle }) =>
+  op(`collectionDelete ${handle}`, `mutation SeedCollectionDelete($input: CollectionDeleteInput!) {
+  collectionDelete(input: $input) { deletedCollectionId ${USER_ERRORS} }
+}`, { input: { id } });
+
 // ---------------------------------------------------------------- products
 
 /** The file name carries a content hash: it is how a later run knows the image is already there. */
@@ -295,8 +306,8 @@ function productFiles(product, existing, { imageBase, imageHash }) {
   const media = existing?.media.nodes ?? [];
   const reuse =
     media.find((node) => node.image?.url.split('?')[0].split('/').pop().startsWith(name)) ??
-    // Still processing, so it has no URL to compare yet: uploading again would duplicate it.
-    media.find((node) => !node.image && node.status !== 'FAILED');
+    // An image still processing has no URL to compare yet: uploading again would duplicate it.
+    media.find((node) => node.mediaContentType === 'IMAGE' && !node.image && ['UPLOADED', 'PROCESSING'].includes(node.status));
   if (reuse) return [{ id: reuse.id }];
   return [{
     originalSource: new URL(product.image, imageBase).href,
@@ -311,6 +322,15 @@ function metafieldValue(definition, value, refs) {
     return need(refs.metaobjectIds, `${definition.metaobjectType}/${value}`, 'metaobject');
   }
   return serialise(value);
+}
+
+/** Removes specs the catalogue no longer lists for a product. */
+export function deleteStaleSpecs(product, existing) {
+  const stale = (existing?.metafields.nodes ?? []).filter(({ key }) => !Object.hasOwn(product.metafields, key));
+  if (stale.length === 0) return null;
+  return op(`metafieldsDelete ${product.handle}`, `mutation SeedMetafieldsDelete($metafields: [MetafieldIdentifierInput!]!) {
+  metafieldsDelete(metafields: $metafields) { ${USER_ERRORS} }
+}`, { metafields: stale.map(({ key }) => ({ ownerId: existing.id, namespace: NAMESPACE, key })) });
 }
 
 /**
@@ -339,9 +359,19 @@ export function setProduct(product, { definitions, refs, existing = null, imageB
   const sameOptions = (node, values) =>
     options.every((option, index) => node.selectedOptions.some((selected) => selected.name === option.name && selected.value === values[index]));
 
+  // A node may be claimed once: every SKU match is settled before option combinations are tried.
+  const claimed = new Set();
+  const claim = (matches) => {
+    const node = current.find((candidate) => !claimed.has(candidate) && matches(candidate));
+    if (node) claimed.add(node);
+    return node;
+  };
+  const bySku = product.variants.map((variant) => claim((node) => node.sku === variant.sku));
+  const matched = product.variants.map((variant, index) => bySku[index] ?? claim((node) => sameOptions(node, valuesOf(variant))));
+
   const variants = product.variants.map((variant, index) => {
     const values = valuesOf(variant);
-    const found = current.find((node) => node.sku === variant.sku) ?? current.find((node) => sameOptions(node, values));
+    const found = matched[index];
     return {
       ...(found && { id: found.id }),
       position: index + 1,

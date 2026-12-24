@@ -46,6 +46,8 @@ export function createAdminClient({
 }) {
   assertStore(store);
   if (!token) throw new Error('An Admin API access token is required');
+  // A badly pasted value (a line break, a space) would be quoted back by fetch's own header error.
+  if (!/^[\x21-\x7e]+$/.test(token)) throw new Error('The Admin API access token contains whitespace or control characters');
   if (!/^\d{4}-\d{2}$/.test(apiVersion)) throw new Error('The API version must look like 2026-10');
   const url = `https://${store}/admin/api/${apiVersion}/graphql.json`;
   const redact = (text) => String(text).replaceAll(token, '[redacted]');

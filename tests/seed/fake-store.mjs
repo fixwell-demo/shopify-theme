@@ -1,9 +1,9 @@
 /** An in-memory stand-in for the Admin API: remembers what was written so a second run can read it. */
-export function fakeStore({ menus = [], products = [], metaobjects = [], fail = null } = {}) {
+export function fakeStore({ menus = [], products = [], collections = [], metaobjects = [], fail = null } = {}) {
   const state = {
     definitions: new Map(),
     metafields: new Map(),
-    collections: new Map(),
+    collections: new Map(collections.map((handle) => [handle, { id: `gid://Collection/${handle}`, handle, sources: [] }])),
     products: new Map(products.map((handle) => [handle, { id: `gid://Product/${handle}`, handle }])),
     metaobjects: new Map(metaobjects.map(([type, handle]) => [`${type}/${handle}`, { id: `gid://Metaobject/${handle}`, type, handle }])),
     menus: new Map(menus.map((menu) => [menu.handle, menu])),
@@ -25,6 +25,15 @@ export function fakeStore({ menus = [], products = [], metaobjects = [], fail = 
     Locations: () => ({ locations: { nodes: [{ id: 'gid://Location/1', isActive: true, fulfillsOnlineOrders: true }] } }),
     Publications: () => ({ publications: { nodes: [{ id: 'gid://Publication/1', catalog: { title: 'Online Store' } }] } }),
     Menus: () => ({ menus: { nodes: [...state.menus.values()] } }),
+    Collections: () => ({ collections: page([...state.collections.values()]) }),
+    CollectionDelete: () => ({ collectionDelete: {} }),
+    MetafieldsDelete: ({ metafields }) => {
+      for (const { ownerId, key } of metafields) {
+        const node = [...state.products.values()].find((product) => product.id === ownerId);
+        node.metafields.nodes = node.metafields.nodes.filter((found) => found.key !== key);
+      }
+      return { metafieldsDelete: {} };
+    },
     Products: () => ({ products: page([...state.products.values()]) }),
     Metaobjects: ({ type }) => ({ metaobjects: page([...state.metaobjects.values()].filter((node) => node.type === type)) }),
     MetaobjectDefinition: ({ type }) => ({ metaobjectDefinitionByType: state.definitions.get(type) ?? null }),
@@ -68,6 +77,10 @@ export function fakeStore({ menus = [], products = [], metaobjects = [], fail = 
       const node = {
         id: before?.id ?? gid('Product'),
         handle: input.handle,
+        // Keeps omitted metafields, the harsher of the two possible behaviours.
+        metafields: {
+          nodes: [...new Set([...(before?.metafields?.nodes ?? []), ...input.metafields].map(({ key }) => key))].map((key) => ({ key })),
+        },
         options: input.productOptions.map((option) => ({
           id: option.id ?? gid('ProductOption'),
           name: option.name,
@@ -82,7 +95,7 @@ export function fakeStore({ menus = [], products = [], metaobjects = [], fail = 
         },
         media: {
           nodes: input.files.map((file) =>
-            file.id ? before.media.nodes.find((node_) => node_.id === file.id) : { id: gid('MediaImage'), status: 'READY', image: { url: `https://cdn.example.com/${file.filename}?v=1` } },
+            file.id ? before.media.nodes.find((node_) => node_.id === file.id) : { id: gid('MediaImage'), status: 'READY', mediaContentType: 'IMAGE', image: { url: `https://cdn.example.com/${file.filename}?v=1` } },
           ),
         },
       };

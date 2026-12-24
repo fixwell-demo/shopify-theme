@@ -108,3 +108,12 @@ test('a refused exchange does not echo the secret', async () => {
     (error) => error.status === 400 && !error.message.includes('fake-secret'),
   );
 });
+
+test('a malformed token is refused without being quoted', () => {
+  for (const token of ['two\nlines', 'has space', 'tab\tbed']) {
+    assert.throws(
+      () => createAdminClient({ store: 'x.myshopify.com', token, apiVersion: '2026-10' }),
+      (error) => /access token/.test(error.message) && !error.message.includes(token),
+    );
+  }
+});

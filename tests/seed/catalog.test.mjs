@@ -80,3 +80,31 @@ test('example.com addresses and 555-01xx numbers are allowed', () => {
   catalog.metaobjects[1].fields.answer = 'Write to help@example.com or call 555-0142.';
   assert.deepEqual(validateCatalog(catalog), []);
 });
+
+const broken = [
+  ['missing metafields', (c) => delete c.products[0].metafields, /tap: metafields must be an object/],
+  ['missing options', (c) => delete c.products[0].options, /tap: options must be an array/],
+  ['missing variants', (c) => delete c.products[0].variants, /tap: variants must be an array/],
+  ['missing variant.options', (c) => delete c.products[0].variants[0].options, /tap variant 1: options must be an array/],
+  ['missing compareAtPrice', (c) => delete c.products[0].variants[0].compareAtPrice, /compareAtPrice/],
+  ['missing option values', (c) => delete c.products[0].options[0].values, /values must be an array/],
+  ['missing entry.fields', (c) => delete c.metaobjects[0].fields, /fit-a-tap: fields must be an object/],
+  ['missing definition.fields', (c) => delete c.metaobjectDefinitions[0].fields, /install_guide: fields must be an array/],
+  ['missing menu.items', (c) => delete c.menus[0].items, /main-menu: items must be an array/],
+  ['nested items not a list', (c) => { c.menus[0].items[0].items = 'x'; }, /items must be an array/],
+  ['missing collection rule', (c) => delete c.collections[0].rule, /plumbing: rule must be an object/],
+  ['a null entry', (c) => c.products.push(null), /products\[2\] must be an object/],
+  ['top level not an array', (c) => { c.menus = {}; }, /"menus" must be an array/],
+];
+
+for (const [name, mutate, expected] of broken) {
+  test(`validateCatalog reports instead of throwing: ${name}`, () => {
+    const catalog = sampleCatalog();
+    mutate(catalog);
+    assert.match(validateCatalog(catalog).join('\n'), expected);
+  });
+}
+
+test('validateCatalog survives something that is not a catalogue', () => {
+  assert.ok(validateCatalog(null).length > 0);
+});

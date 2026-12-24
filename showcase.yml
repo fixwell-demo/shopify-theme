@@ -30,6 +30,6 @@ entries:
     status: planned
     url:
     try:
-    source:
-    tests:
+    source: snippets/product-specifications.liquid
+    tests: tests/metafield-contract.test.mjs
     runs:

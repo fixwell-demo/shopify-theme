@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { main, runSeed } from '../../scripts/seed/seed.mjs';
+import { main, planSeed, runSeed } from '../../scripts/seed/seed.mjs';
 import { fakeStore } from './fake-store.mjs';
 import { sampleCatalog } from './fixtures.mjs';
 
 const catalog = sampleCatalog();
+const localImage = (url) => readFileSync(new URL(`../../data/images/${String(url).split('/').pop()}`, import.meta.url));
 const run = (store, extra = {}) => {
   const lines = [];
   return runSeed({ catalog, client: store.client, log: (line) => lines.push(line), imageHashes: { tap: 'a1', fuse: 'b2' }, ...extra }).then(() => lines);
@@ -49,6 +51,13 @@ test('prune lists and then deletes exactly the strays', async () => {
   assert.deepEqual(store.state.menus.get('footer').items.map((item) => item.title), ['Search']);
 });
 
+test('prune refuses a catalogue without products before any request', async () => {
+  const store = strays();
+  const emptied = { ...catalog, products: [] };
+  await assert.rejects(runSeed({ catalog: emptied, client: store.client, prune: true, log: () => {} }), /no products/);
+  assert.equal(store.calls.length, 0);
+});
+
 test('without prune nothing is deleted or removed', async () => {
   const store = strays();
   await run(store);
@@ -86,6 +95,7 @@ test('--apply names the missing variables and echoes no value', async () => {
 test('a userErrors response gives a non-zero exit naming the operation', async () => {
   const { err, io } = capture();
   const fetch = async (url, init) => {
+    if (!init?.body) return new Response(localImage(url));
     const { query } = JSON.parse(init.body);
     const data = query.includes('SeedLocations')
       ? { locations: { userErrors: [{ field: ['id'], message: 'denied' }] } }
@@ -94,4 +104,77 @@ test('a userErrors response gives a non-zero exit naming the operation', async (
   };
   assert.equal(await main(['--apply'], { SHOPIFY_FLAG_STORE: 'demo.myshopify.com', SHOPIFY_ADMIN_TOKEN: 'fake-token' }, { ...io, fetch }), 1);
   assert.equal(err[0], 'locations failed: id: denied');
+});
+
+const APPLY_ENV = { SHOPIFY_FLAG_STORE: 'demo.myshopify.com', SHOPIFY_ADMIN_TOKEN: 'fake-token' };
+
+/** Serves the committed images, altered for one handle; counts anything sent to the Admin API. */
+function imageServer(handle, respond) {
+  const admin = [];
+  const fetch = async (url, init) => {
+    if (init?.body) {
+      admin.push(url);
+      return new Response(JSON.stringify({ data: { locations: { userErrors: [{ message: 'stop here' }] } } }));
+    }
+    return String(url).endsWith(`/${handle}.png`) ? respond() : new Response(localImage(url));
+  };
+  return { admin, fetch };
+}
+
+test('matching images let the run reach the Admin API', async () => {
+  const { err, io } = capture();
+  const { admin, fetch } = imageServer('none');
+  assert.equal(await main(['--apply'], APPLY_ENV, { ...io, fetch }), 1);
+  assert.equal(admin.length, 1);
+  assert.match(err[0], /stop here/);
+});
+
+for (const [name, respond] of [
+  ['differs', () => new Response('old picture')],
+  ['is missing', () => new Response('Not found', { status: 404 })],
+  ['cannot be fetched', () => Promise.reject(new Error('offline'))],
+]) {
+  test(`an image on the image base that ${name} stops the run before any Admin request`, async () => {
+    const { err, io } = capture();
+    const { admin, fetch } = imageServer('cable-clips', respond);
+    assert.equal(await main(['--apply'], APPLY_ENV, { ...io, fetch }), 1);
+    assert.equal(admin.length, 0);
+    assert.match(err[0], /data\/images\/cable-clips\.png[\s\S]*merge the images to the image base first, or set SEED_IMAGE_BASE/);
+    assert.ok(!err[0].includes('stopcock'));
+  });
+}
+
+test('an invalid catalogue makes no request, from main or from runSeed', async () => {
+  const invalid = sampleCatalog();
+  delete invalid.products[1].metafields;
+  const { err, io } = capture();
+  assert.equal(await main(['--apply'], APPLY_ENV, { ...io, load: () => invalid }), 1);
+  assert.match(err[0], /fuse: metafields must be an object/);
+  const store = fakeStore();
+  await assert.rejects(run(store, { catalog: invalid }), /not valid/);
+  assert.equal(store.calls.length, 0);
+});
+
+test('a spec removed from the catalogue is removed from the product, without prune', async () => {
+  const store = fakeStore();
+  await run(store);
+  const changed = sampleCatalog();
+  delete changed.products[0].metafields.install_guide;
+  await run(store, { catalog: changed });
+  const keys = store.state.products.get('tap').metafields.nodes.map((node) => node.key);
+  assert.deepEqual(keys.toSorted(), Object.keys(changed.products[0].metafields).toSorted());
+});
+
+test('prune deletes collections the catalogue does not list', async () => {
+  const store = fakeStore({ collections: ['old-range', 'plumbing'] });
+  const lines = await run(store, { prune: true });
+  assert.ok(lines.includes('  - collection old-range'));
+  const deleted = store.calls.filter((call) => call.name === 'CollectionDelete');
+  assert.deepEqual(deleted.map((call) => call.variables.input.id), ['gid://Collection/old-range']);
+});
+
+test('the prune plan line names what is deleted and what is left alone', () => {
+  const line = planSeed(catalog, { prune: true }).lines.at(-1);
+  assert.match(line, /products, collections, install_guide and faq_item entries/);
+  assert.match(line, /other menus are left alone/);
 });
