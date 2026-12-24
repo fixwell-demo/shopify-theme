@@ -117,8 +117,9 @@
       background: none;
     }
 
+    /* Narrower just above the breakpoint, so the navigation keeps its single row. */
     .header-search .header-search__input {
-      width: 16rem;
+      width: clamp(9rem, 26vw - 7rem, 16rem);
     }
 
     .header-search__results {
