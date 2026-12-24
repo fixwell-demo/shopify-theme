@@ -18,6 +18,7 @@ secrets/
 # Node
 node_modules/
 playwright-report/
+playwright-report-smoke/
 test-results/
 
 # Shopify CLI

@@ -8,6 +8,7 @@ scripts/
 package.json
 package-lock.json
 playwright.config.mjs
+playwright.smoke.config.mjs
 README.md
 SECURITY.md
 LICENSE
