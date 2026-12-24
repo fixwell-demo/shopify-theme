@@ -1,0 +1,19 @@
+{% doc %}
+  The import map for the theme's ES modules. Rendered in <head>, before any module script.
+
+  One entry per line. To add a module, insert one line ABOVE the `@theme/dom` line,
+  ending with a comma, in this form (`@theme/dom` stays last, so it has no comma):
+
+    "@theme/name": "{{ 'name.js' | asset_url }}",
+
+  @example
+  {% render 'importmap' %}
+{% enddoc %}
+
+<script type="importmap">
+  {
+    "imports": {
+      "@theme/dom": "{{ 'dom.js' | asset_url }}"
+    }
+  }
+</script>

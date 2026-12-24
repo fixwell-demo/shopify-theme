@@ -1,0 +1,11 @@
+{% doc %}
+  The search control in the header.
+
+  @example
+  {% render 'header-search' %}
+{% enddoc %}
+
+<a class="button button--icon" href="{{ routes.search_url }}">
+  {% render 'icon', name: 'search' %}
+  <span class="visually-hidden">{{ 'general.search_label' | t }}</span>
+</a>

@@ -44,7 +44,7 @@
           </div>
         {% endfor %}
 
-        {{ paginate | default_pagination }}
+        {% render 'pagination', paginate: paginate %}
       {% endpaginate %}
     </div>
   {% endif %}

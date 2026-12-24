@@ -1,0 +1,30 @@
+{% doc %}
+  The cart control in the header, with the item count.
+
+  @example
+  {% render 'cart-toggle' %}
+{% enddoc %}
+
+<a class="button button--icon cart-toggle" href="{{ routes.cart_url }}">
+  {% render 'icon', name: 'cart' %}
+  <span class="visually-hidden">{{ 'general.cart_label' | t }}</span>
+  <span class="badge cart-toggle__count" data-cart-count>
+    {%- if cart.item_count > 0 -%}{{ cart.item_count }}{%- endif -%}
+  </span>
+</a>
+
+{% stylesheet %}
+  .cart-toggle__count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 1.25rem;
+    font-size: .75rem;
+    line-height: 1.25rem;
+    padding-inline: var(--space-1);
+  }
+
+  .cart-toggle__count:empty {
+    display: none;
+  }
+{% endstylesheet %}

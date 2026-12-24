@@ -16,9 +16,18 @@
         "text": "Taps, valves, fuses and filters from the Fixwell Home Services counter in Northbay.",
         "button_label": "Browse all parts"
       }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Popular parts",
+        "products_to_show": 4,
+        "show_view_all": true
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "featured"
   ]
 }

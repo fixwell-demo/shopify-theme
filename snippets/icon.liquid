@@ -1,0 +1,51 @@
+{% doc %}
+  Renders a decorative inline SVG icon. Give the control around it a text label.
+
+  @param {string} name - cart, search, close, menu, chevron-down, chevron-right, account,
+    plus, minus, trash, check or filter
+
+  @example
+  {% render 'icon', name: 'cart' %}
+{% enddoc %}
+
+<svg
+  class="icon icon--{{ name | escape }}"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {%- case name -%}
+    {%- when 'cart' -%}
+      <path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.25"/><circle cx="17" cy="19.5" r="1.25"/>
+    {%- when 'search' -%}
+      <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>
+    {%- when 'close' -%}
+      <path d="m6 6 12 12M18 6 6 18"/>
+    {%- when 'menu' -%}
+      <path d="M4 7h16M4 12h16M4 17h16"/>
+    {%- when 'chevron-down' -%}
+      <path d="m6 9 6 6 6-6"/>
+    {%- when 'chevron-right' -%}
+      <path d="m9 6 6 6-6 6"/>
+    {%- when 'account' -%}
+      <circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.3-3.6 4.1-5 7.5-5s6.2 1.4 7.5 5"/>
+    {%- when 'plus' -%}
+      <path d="M12 5v14M5 12h14"/>
+    {%- when 'minus' -%}
+      <path d="M5 12h14"/>
+    {%- when 'trash' -%}
+      <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>
+    {%- when 'check' -%}
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    {%- when 'filter' -%}
+      <path d="M4 6h16M7 12h10M10 18h4"/>
+  {%- endcase -%}
+</svg>

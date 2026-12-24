@@ -31,7 +31,24 @@
     "title": "Collections"
   },
   "general": {
-    "demo_notice": "Fictional company, demo data"
+    "demo_notice": "Fictional company, demo data",
+    "cart_label": "Cart",
+    "fictional_notice": "Fixwell is a fictional company. All data is made up.",
+    "footer_navigation": "Footer",
+    "placeholder_product": "Example product",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{ number }}"
+    },
+    "regular_price": "Regular price",
+    "sale": "Sale",
+    "sale_price": "Sale price",
+    "search_label": "Search",
+    "skip_to_content": "Skip to content",
+    "sold_out": "Sold out",
+    "view_all": "View all"
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",

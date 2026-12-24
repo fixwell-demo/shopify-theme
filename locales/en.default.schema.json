@@ -32,7 +32,9 @@
     "sidebar": "Sidebar",
     "text": "Text",
     "theme": "Theme",
-    "typography": "Typography"
+    "typography": "Typography",
+    "featured_collection": "Featured collection",
+    "style": "Style"
   },
   "labels": {
     "alignment": "Alignment",
@@ -43,7 +45,6 @@
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
     "heading": "Heading",
-    "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
     "menu": "Menu",
     "customer_account_menu": "Customer account menu",
@@ -52,7 +53,17 @@
     "page_width": "Page width",
     "show_payment_icons": "Show payment icons",
     "text_style": "Text style",
-    "text": "Text"
+    "text": "Text",
+    "accent": "Accent",
+    "accent_contrast": "Text on accent",
+    "border": "Borders",
+    "collection": "Collection",
+    "corner_radius": "Corner radius",
+    "heading_font": "Headings",
+    "muted": "Muted text",
+    "products_to_show": "Products to show",
+    "show_view_all": "Show the view all link",
+    "surface": "Surface"
   },
   "options": {
     "alignment": {

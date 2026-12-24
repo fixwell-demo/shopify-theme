@@ -1,0 +1,22 @@
+{% doc %}
+  Renders a price, with the struck-through compare price when the item is on sale.
+
+  @param {number} price - Price in the currency's smallest unit
+  @param {number} [compare_at_price] - Regular price; shown only when higher than price
+
+  @example
+  {% render 'price', price: variant.price, compare_at_price: variant.compare_at_price %}
+{% enddoc %}
+
+{%- if compare_at_price > price -%}
+  <span class="price price--on-sale">
+    <span class="visually-hidden">{{ 'general.sale_price' | t }}</span>
+    <span class="price__current">{{ price | money }}</span>
+    <span class="visually-hidden">{{ 'general.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_at_price | money }}</s>
+  </span>
+{%- else -%}
+  <span class="price">
+    <span class="price__current">{{ price | money }}</span>
+  </span>
+{%- endif -%}

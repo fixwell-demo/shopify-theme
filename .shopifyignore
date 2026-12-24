@@ -5,6 +5,7 @@ tests/
 .github/
 package.json
 package-lock.json
+playwright.config.mjs
 README.md
 SECURITY.md
 LICENSE
