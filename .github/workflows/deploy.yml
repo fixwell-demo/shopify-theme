@@ -1,0 +1,85 @@
+# Pushes the theme on main to the store's published theme, then smoke tests the store.
+#
+# The repository is the source of truth, config/settings_data.json and the JSON templates included:
+# a deploy overwrites what was changed in the theme editor on the store, and removes theme files
+# that are not here. Copy editor changes into the repository first to keep them.
+name: Deploy theme
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - 'blocks/**'
+      - 'config/**'
+      - 'layout/**'
+      - 'locales/**'
+      - 'sections/**'
+      - 'snippets/**'
+      - 'templates/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-theme
+  cancel-in-progress: false
+
+env:
+  SHOPIFY_CLI_NO_ANALYTICS: '1'
+
+jobs:
+  deploy:
+    name: Deploy and smoke test
+    # Skipped until a store is configured. Only main reaches the published theme.
+    if: vars.SHOPIFY_FLAG_STORE != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Theme Check
+        run: npm run lint
+
+      # --live targets the published theme; --allow-live is required to do that without a prompt.
+      - name: Push the theme
+        run: npx shopify theme push --live --allow-live
+        env:
+          SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_FLAG_STORE }}
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+          SHOPIFY_FLAG_NO_INPUT: '1'
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      # SHOPIFY_FLAG_STORE must be the full store.myshopify.com domain.
+      - name: Smoke test
+        run: |
+          if [ -z "$STOREFRONT_PASSWORD" ]; then
+            echo '::error::Set the STOREFRONT_PASSWORD secret: without it the tests would be skipped.'
+            exit 1
+          fi
+          npm run test:smoke
+        env:
+          SMOKE_BASE_URL: https://${{ vars.SHOPIFY_FLAG_STORE }}
+          STOREFRONT_PASSWORD: ${{ secrets.STOREFRONT_PASSWORD }}
+
+      - name: Upload the smoke test report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-smoke
+          path: playwright-report-smoke/
+          if-no-files-found: ignore
+          retention-days: 7

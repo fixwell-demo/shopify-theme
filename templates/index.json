@@ -20,6 +20,7 @@
     "featured": {
       "type": "featured-collection",
       "settings": {
+        "collection": "plumbing",
         "heading": "Popular parts",
         "products_to_show": 4,
         "show_view_all": true

@@ -28,8 +28,6 @@ and all data is made up.
 Every feature works from the keyboard, on a 375 px wide phone, and falls back to plain
 links and form posts when JavaScript is off.
 
-Planned next: a smoke test against a development store.
-
 ## Demonstrated features
 
 | Feature | Status |
@@ -55,7 +53,8 @@ scripts/     the store seed and the image generator (not part of the theme)
 sections/    sections and the header and footer section groups
 snippets/    reusable Liquid fragments
 templates/   JSON templates, one per page type, and the metaobject template for guides
-tests/       unit and structure tests (Node test runner); browser tests in tests/browser (Playwright)
+tests/       unit and structure tests (Node test runner); Playwright tests in tests/browser (fixtures)
+             and tests/smoke (a real store)
 ```
 
 ## Running it locally
@@ -115,7 +114,33 @@ workflow runs it nightly once a store is configured.
   Shopify's endpoints mocked. A contract test fails when a fixture uses a custom element or
   `data-` hook that its Liquid source does not have. These tests do not render Liquid; that
   is what the smoke test against a store is for.
-- CI runs all of the above, plus `npm audit`, on every pull request.
+- **Smoke test** (`tests/smoke`, Playwright, desktop and 375 px phone): home page, collection
+  filter, variant change, add to cart, search and fitting guide on a real store, with names and
+  prices taken from the catalogue. It only runs once a store is configured; until then every
+  test is skipped.
+- CI runs everything but the smoke test, plus `npm audit`, on every pull request.
+
+## Deploy and smoke test
+
+The deploy workflow (`.github/workflows/deploy.yml`) runs when theme files change on `main`,
+or by hand. It runs Theme Check, pushes the theme to the store's published theme and runs the
+smoke test against the store. The repository is the source of truth: a deploy overwrites
+changes made in the theme editor, `config/settings_data.json` and the JSON templates included.
+It is skipped until these are set:
+
+- repository variable `SHOPIFY_FLAG_STORE` (the full `.myshopify.com` domain)
+- secret `SHOPIFY_CLI_THEME_TOKEN` (a Theme Access password)
+- secret `STOREFRONT_PASSWORD`
+
+To run the smoke test locally, against a seeded store:
+
+```sh
+export SMOKE_BASE_URL=https://your-store.myshopify.com
+export STOREFRONT_PASSWORD=...
+npm run test:smoke
+```
+
+The collection test also needs the vendor filter turned on in the store's storefront filters.
 
 ## Configuration
 
