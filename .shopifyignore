@@ -1,0 +1,14 @@
+# Files excluded from Shopify CLI operations (push, pull, dev).
+# Only the theme directories belong on the store.
+node_modules/
+tests/
+.github/
+package.json
+package-lock.json
+README.md
+SECURITY.md
+LICENSE
+LICENSE-skeleton-theme.md
+showcase.yml
+.env
+.env.example
