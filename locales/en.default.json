@@ -169,5 +169,26 @@
       "sku": "SKU",
       "vendor": "Vendor"
     }
+  },
+  "guides": {
+    "difficulty": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "advanced": "Advanced"
+    },
+    "duration": {
+      "one": "About {{ count }} minute",
+      "other": "About {{ count }} minutes"
+    },
+    "tools": "Tools you need",
+    "steps": "Steps",
+    "show_steps": {
+      "one": "Show {{ count }} step",
+      "other": "Show {{ count }} steps"
+    },
+    "safety": "Safety first",
+    "open_full": "Open the full guide",
+    "parts": "Parts for this job",
+    "faq_empty": "No questions to show. Add FAQ item entries or choose another topic."
   }
 }

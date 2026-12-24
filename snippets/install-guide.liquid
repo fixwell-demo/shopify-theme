@@ -1,0 +1,149 @@
+{% doc %}
+  One `install_guide` metaobject: title, summary, difficulty, duration, tools, steps and safety note.
+
+  @param {metaobject} guide
+  @param {number} level - Heading level of the guide title; the sub-headings use the next one
+  @param {boolean} [full] - The guide's own page: steps always open, no link back to the page
+  @param {boolean} [show_steps] - List the steps (implied by full)
+  @param {boolean} [collapsed] - Put the steps behind a disclosure (ignored when full)
+
+  @example
+  {% render 'install-guide', guide: guide, level: 3, show_steps: true %}
+{% enddoc %}
+
+{%- liquid
+  assign sublevel = level | plus: 1
+  assign difficulty = guide.difficulty.value
+  assign minutes = guide.duration_minutes.value
+  assign tools = guide.tools.value
+  assign steps = guide.steps.value
+  if full
+    assign show_steps = true
+    assign collapsed = false
+  endif
+-%}
+
+<div class="install-guide">
+  <h{{ level }} class="install-guide__title">{{ guide.title.value | escape }}</h{{ level }}>
+
+  {%- if guide.summary.value != blank -%}
+    <p>{{ guide.summary.value | escape | newline_to_br }}</p>
+  {%- endif -%}
+
+  {%- if difficulty != blank or minutes != blank -%}
+    <p class="install-guide__meta">
+      {%- case difficulty -%}
+        {%- when 'easy' -%}
+          <span class="badge">{{ 'guides.difficulty.easy' | t }}</span>
+        {%- when 'moderate' -%}
+          <span class="badge">{{ 'guides.difficulty.moderate' | t }}</span>
+        {%- when 'advanced' -%}
+          <span class="badge">{{ 'guides.difficulty.advanced' | t }}</span>
+      {%- endcase -%}
+      {%- if minutes != blank %}
+        <span>{{ 'guides.duration' | t: count: minutes }}</span>
+      {%- endif -%}
+    </p>
+  {%- endif -%}
+
+  {%- if guide.safety_note.value != blank -%}
+    <div class="install-guide__safety" role="note">
+      <p><strong>{{ 'guides.safety' | t }}</strong></p>
+      <p>{{ guide.safety_note.value | escape | newline_to_br }}</p>
+    </div>
+  {%- endif -%}
+
+  {%- if tools != blank -%}
+    <h{{ sublevel }} class="install-guide__subheading">{{ 'guides.tools' | t }}</h{{ sublevel }}>
+    <ul class="install-guide__tools">
+      {%- for tool in tools -%}
+        <li>{{ tool | escape }}</li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  {%- if show_steps and steps != blank -%}
+    {%- capture list -%}
+      <ol class="install-guide__steps">
+        {%- for step in steps -%}
+          <li>{{ step | escape }}</li>
+        {%- endfor -%}
+      </ol>
+    {%- endcapture -%}
+
+    <h{{ sublevel }} class="install-guide__subheading">{{ 'guides.steps' | t }}</h{{ sublevel }}>
+    {%- if collapsed -%}
+      <details class="install-guide__disclosure">
+        <summary class="install-guide__summary">
+          {{- 'guides.show_steps' | t: count: steps.size -}}
+          {%- render 'icon', name: 'chevron-down' -%}
+        </summary>
+        {{ list }}
+      </details>
+    {%- else -%}
+      {{ list }}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if full != true and guide.system.url != blank -%}
+    <p>
+      <a class="button button--secondary" href="{{ guide.system.url }}">{{ 'guides.open_full' | t }}</a>
+    </p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .install-guide {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .install-guide__subheading {
+    font-size: var(--text-lg);
+  }
+
+  .install-guide__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    color: var(--color-muted);
+  }
+
+  .install-guide__safety {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-accent);
+    border-inline-start-width: var(--space-1);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+  }
+
+  .install-guide__tools,
+  .install-guide__steps {
+    padding-inline-start: var(--space-6);
+  }
+
+  .install-guide__steps li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  .install-guide__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .install-guide__summary svg {
+    flex-shrink: 0;
+  }
+
+  .install-guide__disclosure[open] .install-guide__summary svg {
+    rotate: 180deg;
+  }
+{% endstylesheet %}

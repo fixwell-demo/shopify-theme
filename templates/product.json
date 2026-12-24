@@ -40,6 +40,14 @@
             "heading": "Specifications"
           }
         },
+        "install_guide": {
+          "type": "install_guide",
+          "settings": {
+            "heading": "Fitting guide",
+            "show_steps": true,
+            "collapsed": false
+          }
+        },
         "text": {
           "type": "text",
           "settings": {
@@ -54,6 +62,7 @@
         "buy_buttons",
         "description",
         "specifications",
+        "install_guide",
         "text"
       ],
       "settings": {

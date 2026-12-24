@@ -16,6 +16,11 @@ and all data is made up.
 - **Cart drawer** and product form on the Cart Ajax API with bundled section rendering; a cart page that works without JavaScript
 - **Predictive search** as an ARIA combobox, and a search results page
 - **Collection page** with storefront filtering, sorting, removable filter chips and a filter drawer on phones
+- **Metafields and metaobjects**: the specification table reads typed product metafields; a fitting
+  guide is a metaobject referenced from the product, with its own page through a metaobject
+  template; an FAQ section lists metaobjects of one type
+- A **fictional parts catalogue** (`data/catalog.json`) and a seed script that writes it to a
+  development store through the Admin GraphQL API and puts the store back to it on every run
 - Theme settings and section settings for what a merchant would change
 - A "Fictional company, demo data" notice and a `noindex` robots tag on every page
 - **Theme Check**, unit tests and browser tests in CI
@@ -23,8 +28,7 @@ and all data is made up.
 Every feature works from the keyboard, on a 375 px wide phone, and falls back to plain
 links and form posts when JavaScript is off.
 
-Planned next: metafield and metaobject definitions with a fictional parts catalogue,
-and a smoke test against a development store.
+Planned next: a smoke test against a development store.
 
 ## Demonstrated features
 
@@ -44,11 +48,13 @@ its source and tests are.
 assets/      CSS and JavaScript: one custom element per component, pure logic in its own module
 blocks/      theme blocks, nestable inside sections
 config/      theme settings schema and data
+data/        the fictional catalogue and its generated product images (not part of the theme)
 layout/      page wrappers (theme, password)
 locales/     storefront and theme editor strings
+scripts/     the store seed and the image generator (not part of the theme)
 sections/    sections and the header and footer section groups
 snippets/    reusable Liquid fragments
-templates/   JSON templates, one per page type
+templates/   JSON templates, one per page type, and the metaobject template for guides
 tests/       unit and structure tests (Node test runner); browser tests in tests/browser (Playwright)
 ```
 
@@ -71,12 +77,35 @@ To preview the theme you need a Shopify store (a development store is enough):
 npm run dev -- --store your-store.myshopify.com
 ```
 
+## Catalogue and store seed
+
+`data/catalog.json` holds the metafield and metaobject definitions, 14 fictional parts with
+their variants and specifications, fitting guides, FAQ entries, collections and menus.
+
+```sh
+npm run seed                      # dry run: validates the catalogue and prints the plan
+npm run seed -- --apply           # writes it to the store named in SHOPIFY_FLAG_STORE
+npm run seed -- --apply --prune   # also deletes products, collections, guides, FAQ entries and menu items not in the catalogue
+npm run images                    # regenerates the product tiles in data/images
+```
+
+`--apply` needs an Admin API token, or the client ID and secret of an app, in the
+environment; `.env.example` lists the variables and the scopes. Every operation is
+create-or-update by handle, so running it again converges on the catalogue. A scheduled
+workflow runs it nightly once a store is configured.
+
 ## Tests
 
 - **Theme Check** with Shopify's recommended rules, failing on suggestions as well as errors.
 - **Unit tests** (`tests/*.test.mjs`): the logic behind each component (cart requests and
   errors, variant and filter URLs, search query handling, menu keyboard movement) as pure
   modules with no DOM.
+- **Seed tests** (`tests/seed`): the catalogue is valid and fictional; each Admin GraphQL
+  operation is built as expected; the client maps errors, retries when throttled and never puts a
+  secret in a message; a full run against a fake store creates nothing twice and prunes only
+  what is not in the catalogue. No test calls Shopify.
+- **Contract test**: the metafield keys and metaobject fields the Liquid reads are exactly the
+  ones the catalogue defines.
 - **Structure tests**: every JSON template, section group, config and locale file parses as
   strict JSON; templates only reference sections that exist; every section and block schema is
   valid; `config/settings_data.json` holds nothing private; every layout carries the demo

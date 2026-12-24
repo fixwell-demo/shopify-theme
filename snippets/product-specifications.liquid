@@ -22,7 +22,16 @@
     <tr><th scope="row">{{ 'product.specs.thread_size' | t }}</th><td>{{ specs.thread_size.value | escape }}</td></tr>
   {%- endif -%}
   {%- if specs.max_pressure.value != blank -%}
-    {%- assign pressure = specs.max_pressure.value -%}
+    {%- liquid
+      comment
+        A whole decimal prints as "10.0"; show it as "10".
+      endcomment
+      assign pressure = specs.max_pressure.value
+      assign whole_pressure = pressure | floor
+      if whole_pressure == pressure
+        assign pressure = whole_pressure
+      endif
+    -%}
     <tr><th scope="row">{{ 'product.specs.max_pressure' | t }}</th><td>{{ 'product.specs.bar' | t: value: pressure }}</td></tr>
   {%- endif -%}
   {%- if specs.dimensions.value != blank -%}

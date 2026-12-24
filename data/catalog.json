@@ -1,0 +1,1166 @@
+{
+  "metafieldDefinitions": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "material",
+      "name": "Material",
+      "type": "single_line_text_field",
+      "description": "Main material of the part."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "thread_size",
+      "name": "Thread size",
+      "type": "single_line_text_field",
+      "description": "Thread or connection size."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "max_pressure",
+      "name": "Maximum pressure (bar)",
+      "type": "number_decimal",
+      "description": "Highest working pressure, in bar."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "dimensions",
+      "name": "Length",
+      "type": "dimension",
+      "description": "Overall length of the part."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "weight",
+      "name": "Weight",
+      "type": "weight",
+      "description": "Weight of one unit as sold."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "warranty_years",
+      "name": "Warranty (years)",
+      "type": "number_integer",
+      "description": "Warranty period in whole years."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "compatible_with",
+      "name": "Compatible with",
+      "type": "list.single_line_text_field",
+      "description": "What the part is known to fit."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "specs",
+      "key": "install_guide",
+      "name": "Install guide",
+      "type": "metaobject_reference",
+      "description": "Step-by-step guide for fitting the part.",
+      "metaobjectType": "install_guide"
+    }
+  ],
+  "metaobjectDefinitions": [
+    {
+      "type": "install_guide",
+      "name": "Install guide",
+      "displayNameKey": "title",
+      "onlineStore": {
+        "urlHandle": "guides"
+      },
+      "fields": [
+        {
+          "key": "title",
+          "name": "Title",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "summary",
+          "name": "Summary",
+          "type": "multi_line_text_field",
+          "required": false
+        },
+        {
+          "key": "difficulty",
+          "name": "Difficulty",
+          "type": "single_line_text_field",
+          "required": false,
+          "choices": [
+            "easy",
+            "moderate",
+            "advanced"
+          ]
+        },
+        {
+          "key": "duration_minutes",
+          "name": "Duration (minutes)",
+          "type": "number_integer",
+          "required": false
+        },
+        {
+          "key": "tools",
+          "name": "Tools",
+          "type": "list.single_line_text_field",
+          "required": false
+        },
+        {
+          "key": "steps",
+          "name": "Steps",
+          "type": "list.single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "safety_note",
+          "name": "Safety note",
+          "type": "multi_line_text_field",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": "faq_item",
+      "name": "FAQ item",
+      "displayNameKey": "question",
+      "fields": [
+        {
+          "key": "question",
+          "name": "Question",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "answer",
+          "name": "Answer",
+          "type": "multi_line_text_field",
+          "required": true
+        },
+        {
+          "key": "topic",
+          "name": "Topic",
+          "type": "single_line_text_field",
+          "required": false,
+          "choices": [
+            "ordering",
+            "delivery",
+            "returns",
+            "fitting"
+          ]
+        },
+        {
+          "key": "position",
+          "name": "Position",
+          "type": "number_integer",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "metaobjects": [
+    {
+      "type": "install_guide",
+      "handle": "replace-a-tap-valve",
+      "fields": {
+        "title": "Replace a tap valve",
+        "summary": "Swap a worn quarter-turn valve without removing the tap.",
+        "difficulty": "moderate",
+        "duration_minutes": 30,
+        "tools": [
+          "Adjustable spanner",
+          "Screwdriver",
+          "Cloth"
+        ],
+        "steps": [
+          "Turn off the water supply and open the tap until it stops running.",
+          "Put the plug in so small screws cannot fall down the drain.",
+          "Lift the cap and undo the screw that holds the handle.",
+          "Unscrew the old valve with the spanner while holding the tap body.",
+          "Check the seat is clean, then screw in the new valve hand tight plus a quarter turn.",
+          "Refit the handle, turn the water on slowly and check for drips."
+        ],
+        "safety_note": "Make sure the supply is off before you loosen anything. Do not force a seized valve: you can damage the tap or the basin."
+      }
+    },
+    {
+      "type": "install_guide",
+      "handle": "change-a-washing-machine-inlet-hose",
+      "fields": {
+        "title": "Change a washing machine inlet hose",
+        "summary": "Replace a perished or leaking fill hose.",
+        "difficulty": "easy",
+        "duration_minutes": 15,
+        "tools": [
+          "Towel",
+          "Bucket",
+          "Pliers"
+        ],
+        "steps": [
+          "Unplug the machine and close the supply valve.",
+          "Hold a towel and bucket under the old hose and unscrew it at the wall.",
+          "Unscrew the other end at the machine.",
+          "Check both rubber washers are seated in the new hose.",
+          "Screw both ends on hand tight, then open the valve and watch for leaks."
+        ],
+        "safety_note": "Unplug the machine first. Water left in the hose will run out when you loosen it."
+      }
+    },
+    {
+      "type": "install_guide",
+      "handle": "replace-a-ceramic-fuse",
+      "fields": {
+        "title": "Replace a plug fuse safely",
+        "summary": "Change a blown ceramic fuse in a fused plug.",
+        "difficulty": "easy",
+        "duration_minutes": 10,
+        "tools": [
+          "Screwdriver",
+          "Fuse tester"
+        ],
+        "steps": [
+          "Switch off the socket and pull out the plug.",
+          "Open the plug cover or the fuse carrier.",
+          "Lever the old fuse out and check the rating printed on it.",
+          "Fit a new fuse of the same rating.",
+          "Close the cover fully before plugging in again."
+        ],
+        "safety_note": "Never fit a higher rating or bridge a fuse. If the new fuse blows at once, stop and call an electrician."
+      }
+    },
+    {
+      "type": "install_guide",
+      "handle": "swap-a-fridge-water-filter",
+      "fields": {
+        "title": "Swap a fridge water filter",
+        "summary": "Fit a fresh cartridge and flush it before use.",
+        "difficulty": "easy",
+        "duration_minutes": 10,
+        "tools": [
+          "Jug",
+          "Cloth"
+        ],
+        "steps": [
+          "Turn off the ice maker if the fridge has one.",
+          "Turn the old cartridge a quarter turn and pull it out.",
+          "Remove the protective cap from the new cartridge.",
+          "Push it in and turn until it locks.",
+          "Run several jugs of water through the dispenser and throw them away."
+        ],
+        "safety_note": "Wipe up drips around the housing so water does not reach electrical parts."
+      }
+    },
+    {
+      "type": "faq_item",
+      "handle": "change-or-cancel-an-order",
+      "fields": {
+        "question": "Can I change or cancel an order?",
+        "answer": "Yes, until it is packed. Write to orders@example.com with the order number.",
+        "topic": "ordering",
+        "position": 1
+      }
+    },
+    {
+      "type": "faq_item",
+      "handle": "which-size-do-i-need",
+      "fields": {
+        "question": "How do I know which size I need?",
+        "answer": "Check the specification table on the product page, or measure the old part and compare.",
+        "topic": "ordering",
+        "position": 2
+      }
+    },
+    {
+      "type": "faq_item",
+      "handle": "how-long-is-delivery",
+      "fields": {
+        "question": "How long does delivery take?",
+        "answer": "Orders placed before midday leave the Northbay store the same day. This is a demo, so nothing is shipped.",
+        "topic": "delivery",
+        "position": 3
+      }
+    },
+    {
+      "type": "faq_item",
+      "handle": "returning-a-part",
+      "fields": {
+        "question": "Can I return a part I did not use?",
+        "answer": "Unused parts in their packaging can be returned within 30 days.",
+        "topic": "returns",
+        "position": 4
+      }
+    },
+    {
+      "type": "faq_item",
+      "handle": "can-you-fit-it-for-me",
+      "fields": {
+        "question": "Can you fit the part for me?",
+        "answer": "Fixwell Home Services fits plumbing and electrical parts in Northbay. Call 555-0142.",
+        "topic": "fitting",
+        "position": 5
+      }
+    },
+    {
+      "type": "faq_item",
+      "handle": "where-are-the-guides",
+      "fields": {
+        "question": "Is there a fitting guide?",
+        "answer": "Parts with a guide link to it from the product page, with tools, steps and a safety note.",
+        "topic": "fitting",
+        "position": 6
+      }
+    }
+  ],
+  "collections": [
+    {
+      "handle": "plumbing",
+      "title": "Plumbing",
+      "descriptionHtml": "<p>Taps, valves, traps and fittings for household pipework.</p>",
+      "rule": {
+        "column": "TYPE",
+        "relation": "EQUALS",
+        "condition": "Plumbing"
+      }
+    },
+    {
+      "handle": "electrical",
+      "title": "Electrical",
+      "descriptionHtml": "<p>Fuses, sockets and cable accessories.</p>",
+      "rule": {
+        "column": "TYPE",
+        "relation": "EQUALS",
+        "condition": "Electrical"
+      }
+    },
+    {
+      "handle": "appliance-parts",
+      "title": "Appliance parts",
+      "descriptionHtml": "<p>Hoses and filters that keep appliances running.</p>",
+      "rule": {
+        "column": "TYPE",
+        "relation": "EQUALS",
+        "condition": "Appliance parts"
+      }
+    },
+    {
+      "handle": "cleaning",
+      "title": "Cleaning",
+      "descriptionHtml": "<p>Descaler and cloths for after the job.</p>",
+      "rule": {
+        "column": "TYPE",
+        "relation": "EQUALS",
+        "condition": "Cleaning"
+      }
+    },
+    {
+      "handle": "sale",
+      "title": "Sale",
+      "descriptionHtml": "<p>Parts at a lower price while stock lasts.</p>",
+      "rule": {
+        "column": "TAG",
+        "relation": "EQUALS",
+        "condition": "sale"
+      }
+    }
+  ],
+  "products": [
+    {
+      "handle": "quarter-turn-tap-valve",
+      "title": "Quarter-turn tap valve",
+      "descriptionHtml": "<p>A ceramic disc valve that opens and shuts in a quarter turn. Sold singly.</p>",
+      "vendor": "Northbay Brass",
+      "productType": "Plumbing",
+      "tags": [
+        "sale"
+      ],
+      "image": "data/images/quarter-turn-tap-valve.png",
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "1/2 in",
+            "3/4 in"
+          ]
+        },
+        {
+          "name": "Finish",
+          "values": [
+            "Chrome",
+            "Brass"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "options": [
+            "1/2 in",
+            "Chrome"
+          ],
+          "sku": "FW-TV-12-CH",
+          "price": "8.50",
+          "compareAtPrice": "10.50",
+          "inventory": 25
+        },
+        {
+          "options": [
+            "1/2 in",
+            "Brass"
+          ],
+          "sku": "FW-TV-12-BR",
+          "price": "9.20",
+          "compareAtPrice": null,
+          "inventory": 14
+        },
+        {
+          "options": [
+            "3/4 in",
+            "Chrome"
+          ],
+          "sku": "FW-TV-34-CH",
+          "price": "10.80",
+          "compareAtPrice": null,
+          "inventory": 9
+        },
+        {
+          "options": [
+            "3/4 in",
+            "Brass"
+          ],
+          "sku": "FW-TV-34-BR",
+          "price": "11.40",
+          "compareAtPrice": null,
+          "inventory": 0
+        }
+      ],
+      "metafields": {
+        "material": "Brass",
+        "thread_size": "1/2 in or 3/4 in BSP",
+        "max_pressure": 10,
+        "dimensions": {
+          "value": 60,
+          "unit": "millimeters"
+        },
+        "weight": {
+          "value": 180,
+          "unit": "grams"
+        },
+        "warranty_years": 2,
+        "compatible_with": [
+          "Pillar taps",
+          "Basin mixers"
+        ],
+        "install_guide": "replace-a-tap-valve"
+      }
+    },
+    {
+      "handle": "compression-elbow-15mm",
+      "title": "Compression elbow 15 mm",
+      "descriptionHtml": "<p>A 90 degree elbow for joining 15 mm copper pipe without solder.</p>",
+      "vendor": "Northbay Brass",
+      "productType": "Plumbing",
+      "tags": [],
+      "image": "data/images/compression-elbow-15mm.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-CE-15",
+          "price": "3.40",
+          "compareAtPrice": null,
+          "inventory": 80
+        }
+      ],
+      "metafields": {
+        "material": "Brass",
+        "thread_size": "15 mm compression",
+        "max_pressure": 16,
+        "weight": {
+          "value": 95,
+          "unit": "grams"
+        },
+        "warranty_years": 5
+      }
+    },
+    {
+      "handle": "basin-trap-32mm",
+      "title": "Basin trap 32 mm",
+      "descriptionHtml": "<p>A bottle trap with a removable base for clearing blockages.</p>",
+      "vendor": "Harbour",
+      "productType": "Plumbing",
+      "tags": [],
+      "image": "data/images/basin-trap-32mm.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-BT-32",
+          "price": "6.90",
+          "compareAtPrice": null,
+          "inventory": 30
+        }
+      ],
+      "metafields": {
+        "material": "Polypropylene",
+        "thread_size": "32 mm",
+        "dimensions": {
+          "value": 180,
+          "unit": "millimeters"
+        },
+        "weight": {
+          "value": 160,
+          "unit": "grams"
+        },
+        "warranty_years": 1
+      }
+    },
+    {
+      "handle": "stopcock-22mm",
+      "title": "Stopcock 22 mm",
+      "descriptionHtml": "<p>An in-line stop valve for isolating the incoming supply.</p>",
+      "vendor": "Northbay Brass",
+      "productType": "Plumbing",
+      "tags": [],
+      "image": "data/images/stopcock-22mm.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-SC-22",
+          "price": "14.75",
+          "compareAtPrice": null,
+          "inventory": 18
+        }
+      ],
+      "metafields": {
+        "material": "Brass",
+        "thread_size": "22 mm compression",
+        "max_pressure": 10,
+        "weight": {
+          "value": 410,
+          "unit": "grams"
+        },
+        "warranty_years": 5
+      }
+    },
+    {
+      "handle": "flexible-tap-connector",
+      "title": "Flexible tap connector",
+      "descriptionHtml": "<p>A braided hose between the supply pipe and the tap tail.</p>",
+      "vendor": "Harbour",
+      "productType": "Plumbing",
+      "tags": [],
+      "image": "data/images/flexible-tap-connector.png",
+      "options": [
+        {
+          "name": "Length",
+          "values": [
+            "300 mm",
+            "500 mm"
+          ]
+        },
+        {
+          "name": "Thread",
+          "values": [
+            "1/2 in",
+            "3/8 in"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "options": [
+            "300 mm",
+            "1/2 in"
+          ],
+          "sku": "FW-FC-30-12",
+          "price": "4.20",
+          "compareAtPrice": null,
+          "inventory": 40
+        },
+        {
+          "options": [
+            "300 mm",
+            "3/8 in"
+          ],
+          "sku": "FW-FC-30-38",
+          "price": "4.20",
+          "compareAtPrice": null,
+          "inventory": 22
+        },
+        {
+          "options": [
+            "500 mm",
+            "1/2 in"
+          ],
+          "sku": "FW-FC-50-12",
+          "price": "5.10",
+          "compareAtPrice": null,
+          "inventory": 31
+        },
+        {
+          "options": [
+            "500 mm",
+            "3/8 in"
+          ],
+          "sku": "FW-FC-50-38",
+          "price": "5.10",
+          "compareAtPrice": null,
+          "inventory": 0
+        }
+      ],
+      "metafields": {
+        "material": "Stainless steel braid",
+        "max_pressure": 10,
+        "warranty_years": 2,
+        "compatible_with": [
+          "Monobloc taps"
+        ],
+        "install_guide": "replace-a-tap-valve"
+      }
+    },
+    {
+      "handle": "ball-valve-15mm",
+      "title": "Ball valve 15 mm",
+      "descriptionHtml": "<p>A lever-operated valve that shows at a glance whether it is open.</p>",
+      "vendor": "Northbay Brass",
+      "productType": "Plumbing",
+      "tags": [],
+      "image": "data/images/ball-valve-15mm.png",
+      "options": [
+        {
+          "name": "Handle",
+          "values": [
+            "Red",
+            "Blue"
+          ]
+        },
+        {
+          "name": "Connection",
+          "values": [
+            "Compression",
+            "Push-fit"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "options": [
+            "Red",
+            "Compression"
+          ],
+          "sku": "FW-BV-15-RC",
+          "price": "7.30",
+          "compareAtPrice": null,
+          "inventory": 26
+        },
+        {
+          "options": [
+            "Red",
+            "Push-fit"
+          ],
+          "sku": "FW-BV-15-RP",
+          "price": "8.10",
+          "compareAtPrice": null,
+          "inventory": 12
+        },
+        {
+          "options": [
+            "Blue",
+            "Compression"
+          ],
+          "sku": "FW-BV-15-BC",
+          "price": "7.30",
+          "compareAtPrice": null,
+          "inventory": 20
+        },
+        {
+          "options": [
+            "Blue",
+            "Push-fit"
+          ],
+          "sku": "FW-BV-15-BP",
+          "price": "8.10",
+          "compareAtPrice": null,
+          "inventory": 7
+        }
+      ],
+      "metafields": {
+        "material": "Brass",
+        "thread_size": "15 mm",
+        "max_pressure": 10,
+        "weight": {
+          "value": 150,
+          "unit": "grams"
+        },
+        "warranty_years": 2
+      }
+    },
+    {
+      "handle": "fill-valve-for-cisterns",
+      "title": "Fill valve for cisterns",
+      "descriptionHtml": "<p>A quiet bottom-entry fill valve with an adjustable float.</p>",
+      "vendor": "Harbour",
+      "productType": "Plumbing",
+      "tags": [
+        "sale"
+      ],
+      "image": "data/images/fill-valve-for-cisterns.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-FV-BE",
+          "price": "11.90",
+          "compareAtPrice": "13.90",
+          "inventory": 16
+        }
+      ],
+      "metafields": {
+        "material": "Plastic and brass",
+        "thread_size": "1/2 in BSP",
+        "max_pressure": 8,
+        "weight": {
+          "value": 220,
+          "unit": "grams"
+        },
+        "warranty_years": 2,
+        "compatible_with": [
+          "Bottom-entry cisterns"
+        ]
+      }
+    },
+    {
+      "handle": "ceramic-fuse-13a",
+      "title": "Ceramic fuse 13 A (pack of 10)",
+      "descriptionHtml": "<p>Ten ceramic cartridge fuses for fused plugs.</p>",
+      "vendor": "Kestrel",
+      "productType": "Electrical",
+      "tags": [],
+      "image": "data/images/ceramic-fuse-13a.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-CF-13-10",
+          "price": "2.60",
+          "compareAtPrice": null,
+          "inventory": 120
+        }
+      ],
+      "metafields": {
+        "material": "Ceramic",
+        "dimensions": {
+          "value": 25,
+          "unit": "millimeters"
+        },
+        "weight": {
+          "value": 30,
+          "unit": "grams"
+        },
+        "compatible_with": [
+          "Fused plugs and fused spurs"
+        ],
+        "install_guide": "replace-a-ceramic-fuse"
+      }
+    },
+    {
+      "handle": "twin-wall-socket",
+      "title": "Twin wall socket, switched",
+      "descriptionHtml": "<p>A two-gang switched socket plate. Fitting must be done by a competent person.</p>",
+      "vendor": "Kestrel",
+      "productType": "Electrical",
+      "tags": [],
+      "image": "data/images/twin-wall-socket.png",
+      "options": [
+        {
+          "name": "Finish",
+          "values": [
+            "White",
+            "Brushed steel"
+          ]
+        },
+        {
+          "name": "USB ports",
+          "values": [
+            "None",
+            "Two"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "options": [
+            "White",
+            "None"
+          ],
+          "sku": "FW-WS-WH-0",
+          "price": "6.40",
+          "compareAtPrice": null,
+          "inventory": 45
+        },
+        {
+          "options": [
+            "White",
+            "Two"
+          ],
+          "sku": "FW-WS-WH-2",
+          "price": "12.90",
+          "compareAtPrice": null,
+          "inventory": 21
+        },
+        {
+          "options": [
+            "Brushed steel",
+            "None"
+          ],
+          "sku": "FW-WS-BS-0",
+          "price": "10.20",
+          "compareAtPrice": null,
+          "inventory": 13
+        },
+        {
+          "options": [
+            "Brushed steel",
+            "Two"
+          ],
+          "sku": "FW-WS-BS-2",
+          "price": "17.50",
+          "compareAtPrice": null,
+          "inventory": 0
+        }
+      ],
+      "metafields": {
+        "material": "Plastic or steel faceplate",
+        "dimensions": {
+          "value": 146,
+          "unit": "millimeters"
+        },
+        "weight": {
+          "value": 190,
+          "unit": "grams"
+        },
+        "warranty_years": 3
+      }
+    },
+    {
+      "handle": "cable-clips",
+      "title": "Cable clips (box of 100)",
+      "descriptionHtml": "<p>Round clips with hardened pins for tidy cable runs.</p>",
+      "vendor": "Fixwell",
+      "productType": "Electrical",
+      "tags": [],
+      "image": "data/images/cable-clips.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-CC-100",
+          "price": "3.10",
+          "compareAtPrice": null,
+          "inventory": 60
+        }
+      ],
+      "metafields": {
+        "material": "Polypropylene and steel",
+        "dimensions": {
+          "value": 6,
+          "unit": "millimeters"
+        },
+        "weight": {
+          "value": 120,
+          "unit": "grams"
+        }
+      }
+    },
+    {
+      "handle": "washing-machine-inlet-hose",
+      "title": "Washing machine inlet hose 1.5 m",
+      "descriptionHtml": "<p>A reinforced fill hose with a straight and an angled end. Washers included.</p>",
+      "vendor": "Fixwell",
+      "productType": "Appliance parts",
+      "tags": [],
+      "image": "data/images/washing-machine-inlet-hose.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-WH-15",
+          "price": "7.80",
+          "compareAtPrice": null,
+          "inventory": 34
+        }
+      ],
+      "metafields": {
+        "material": "Reinforced PVC",
+        "thread_size": "3/4 in BSP",
+        "max_pressure": 10,
+        "dimensions": {
+          "value": 1.5,
+          "unit": "meters"
+        },
+        "weight": {
+          "value": 260,
+          "unit": "grams"
+        },
+        "compatible_with": [
+          "Northbay W-series washers",
+          "Most cold-fill machines"
+        ],
+        "install_guide": "change-a-washing-machine-inlet-hose"
+      }
+    },
+    {
+      "handle": "fridge-water-filter-cartridge",
+      "title": "Fridge water filter cartridge",
+      "descriptionHtml": "<p>A twist-in carbon cartridge for fridge water dispensers. Change it twice a year.</p>",
+      "vendor": "Fixwell",
+      "productType": "Appliance parts",
+      "tags": [
+        "sale"
+      ],
+      "image": "data/images/fridge-water-filter-cartridge.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-FF-C1",
+          "price": "18.00",
+          "compareAtPrice": "22.00",
+          "inventory": 27
+        }
+      ],
+      "metafields": {
+        "material": "Activated carbon",
+        "max_pressure": 8,
+        "weight": {
+          "value": 300,
+          "unit": "grams"
+        },
+        "warranty_years": 1,
+        "compatible_with": [
+          "Northbay F-series fridges"
+        ],
+        "install_guide": "swap-a-fridge-water-filter"
+      }
+    },
+    {
+      "handle": "limescale-remover-1l",
+      "title": "Limescale remover 1 L",
+      "descriptionHtml": "<p>For taps, shower heads and kettles. Follow the dilution on the bottle and do not use on stone.</p>",
+      "vendor": "Harbour",
+      "productType": "Cleaning",
+      "tags": [],
+      "image": "data/images/limescale-remover-1l.png",
+      "options": [],
+      "variants": [
+        {
+          "options": [],
+          "sku": "FW-LR-1L",
+          "price": "5.60",
+          "compareAtPrice": null,
+          "inventory": 52
+        }
+      ],
+      "metafields": {
+        "material": "Citric acid solution",
+        "weight": {
+          "value": 1.1,
+          "unit": "kilograms"
+        },
+        "compatible_with": [
+          "Chrome fittings",
+          "Ceramic basins"
+        ],
+        "install_guide": "replace-a-tap-valve"
+      }
+    },
+    {
+      "handle": "microfibre-cleaning-cloths",
+      "title": "Microfibre cleaning cloths",
+      "descriptionHtml": "<p>Washable cloths for wiping down after a repair.</p>",
+      "vendor": "Fixwell",
+      "productType": "Cleaning",
+      "tags": [],
+      "image": "data/images/microfibre-cleaning-cloths.png",
+      "options": [
+        {
+          "name": "Pack",
+          "values": [
+            "5",
+            "10"
+          ]
+        },
+        {
+          "name": "Colour",
+          "values": [
+            "Grey",
+            "Orange"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "options": [
+            "5",
+            "Grey"
+          ],
+          "sku": "FW-MC-05-GY",
+          "price": "4.00",
+          "compareAtPrice": null,
+          "inventory": 70
+        },
+        {
+          "options": [
+            "5",
+            "Orange"
+          ],
+          "sku": "FW-MC-05-OR",
+          "price": "4.00",
+          "compareAtPrice": null,
+          "inventory": 55
+        },
+        {
+          "options": [
+            "10",
+            "Grey"
+          ],
+          "sku": "FW-MC-10-GY",
+          "price": "7.00",
+          "compareAtPrice": null,
+          "inventory": 33
+        },
+        {
+          "options": [
+            "10",
+            "Orange"
+          ],
+          "sku": "FW-MC-10-OR",
+          "price": "7.00",
+          "compareAtPrice": null,
+          "inventory": 24
+        }
+      ],
+      "metafields": {
+        "material": "Polyester and polyamide",
+        "dimensions": {
+          "value": 40,
+          "unit": "centimeters"
+        },
+        "weight": {
+          "value": 200,
+          "unit": "grams"
+        }
+      }
+    }
+  ],
+  "menus": [
+    {
+      "handle": "main-menu",
+      "title": "Main menu",
+      "items": [
+        {
+          "title": "Plumbing",
+          "collection": "plumbing",
+          "items": [
+            {
+              "title": "Taps & valves",
+              "collection": "plumbing",
+              "items": [
+                {
+                  "title": "Quarter-turn tap valve",
+                  "product": "quarter-turn-tap-valve"
+                },
+                {
+                  "title": "Stopcock 22 mm",
+                  "product": "stopcock-22mm"
+                },
+                {
+                  "title": "Ball valve 15 mm",
+                  "product": "ball-valve-15mm"
+                },
+                {
+                  "title": "Fill valve for cisterns",
+                  "product": "fill-valve-for-cisterns"
+                }
+              ]
+            },
+            {
+              "title": "Pipes & waste",
+              "collection": "plumbing",
+              "items": [
+                {
+                  "title": "Compression elbow 15 mm",
+                  "product": "compression-elbow-15mm"
+                },
+                {
+                  "title": "Basin trap 32 mm",
+                  "product": "basin-trap-32mm"
+                },
+                {
+                  "title": "Flexible tap connector",
+                  "product": "flexible-tap-connector"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Electrical",
+          "collection": "electrical",
+          "items": [
+            {
+              "title": "Fuses",
+              "collection": "electrical",
+              "items": [
+                {
+                  "title": "Ceramic fuse 13 A",
+                  "product": "ceramic-fuse-13a"
+                }
+              ]
+            },
+            {
+              "title": "Sockets & cable",
+              "collection": "electrical",
+              "items": [
+                {
+                  "title": "Twin wall socket",
+                  "product": "twin-wall-socket"
+                },
+                {
+                  "title": "Cable clips",
+                  "product": "cable-clips"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Appliance parts",
+          "collection": "appliance-parts"
+        },
+        {
+          "title": "Cleaning",
+          "collection": "cleaning"
+        },
+        {
+          "title": "Sale",
+          "collection": "sale"
+        }
+      ]
+    },
+    {
+      "handle": "footer",
+      "title": "Footer menu",
+      "items": [
+        {
+          "title": "Search",
+          "url": "/search"
+        }
+      ]
+    }
+  ]
+}

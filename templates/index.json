@@ -24,10 +24,19 @@
         "products_to_show": 4,
         "show_view_all": true
       }
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "heading": "Common questions",
+        "topic": "all",
+        "open_first": true
+      }
     }
   },
   "order": [
     "main",
-    "featured"
+    "featured",
+    "faq"
   ]
 }

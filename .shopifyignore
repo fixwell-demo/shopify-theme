@@ -2,6 +2,8 @@
 # Only the theme directories belong on the store.
 node_modules/
 tests/
+data/
+scripts/
 .github/
 package.json
 package-lock.json
