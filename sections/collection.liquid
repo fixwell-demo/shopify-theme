@@ -22,7 +22,7 @@
   {%- endif -%}
 </div>
 
-<facet-filters class="facets-layout{% if has_facets %} facets-layout--sidebar{% endif %}" data-section-id="{{ section.id }}" data-collection-url="{{ collection.url }}">
+<facet-filters class="facets-layout{% if has_facets %} facets-layout--sidebar{% endif %}" data-section-id="{{ section.id }}" data-collection-url="{{ collection.url | escape }}">
   <div class="facets-layout__toolbar">
     <p class="facets-layout__count" data-facets-region="count">
       {{- 'collection.product_count' | t: count: collection.products_count -}}
@@ -111,7 +111,7 @@
               <p>{{ 'collection.no_matches' | t }}</p>
               <a
                 class="button button--secondary"
-                href="{{ collection.url }}{% if collection.sort_by != blank %}{% if collection.url contains '?' %}&amp;{% else %}?{% endif %}sort_by={{ collection.sort_by | url_encode }}{% endif %}"
+                href="{{ collection.url | escape }}{% if collection.sort_by != blank %}{% if collection.url contains '?' %}&amp;{% else %}?{% endif %}sort_by={{ collection.sort_by | url_encode }}{% endif %}"
               >
                 {{- 'collection.clear_all' | t -}}
               </a>

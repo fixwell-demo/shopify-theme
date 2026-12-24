@@ -39,12 +39,11 @@
       {%- assign prefix = property.first | slice: 0 -%}
       {%- if property.last != blank and prefix != '_' -%}
         <p class="cart-line__meta">
-          {{ property.first | escape }}:
-          {% if property.last contains '/uploads/' -%}
-            <a href="{{ property.last | escape }}">{{ property.last | split: '/' | last | escape }}</a>
-          {%- else -%}
-            {{ property.last | escape }}
-          {%- endif %}
+          {%- comment -%}
+            Text only. The value is whatever the request to /cart/add carried, so it is never
+            turned into a link: it could be a `javascript:` or off-site URL.
+          {%- endcomment -%}
+          {{ property.first | escape }}: {{ property.last | escape }}
         </p>
       {%- endif -%}
     {%- endfor -%}

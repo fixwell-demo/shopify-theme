@@ -15,7 +15,7 @@
   assign listing_query = results.current_vendor | default: results.current_type
 -%}
 
-<form class="facets" method="get" action="{{ results.url }}" data-facets-form>
+<form class="facets" method="get" action="{{ results.url | escape }}" data-facets-form>
   <div class="facets__groups" data-facets-region="groups">
     {%- if listing_query != blank -%}
       <input type="hidden" name="q" value="{{ listing_query | escape }}">
