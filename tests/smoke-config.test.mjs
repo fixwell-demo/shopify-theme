@@ -4,7 +4,19 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import fixtureConfig from '../playwright.config.mjs';
 import smokeConfig from '../playwright.smoke.config.mjs';
-import { collection, collectionProducts, guide, HANDLES, money, product, SEARCH_TERM } from './smoke/catalog.mjs';
+import {
+  collection,
+  collectionProducts,
+  guide,
+  HANDLES,
+  inStockProducts,
+  megaMenuPath,
+  money,
+  priceBound,
+  product,
+  productsUpTo,
+  SEARCH_TERM,
+} from './smoke/catalog.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -21,8 +33,16 @@ test('the smoke test names no handle of its own', () => {
 });
 
 test('the catalogue still has the cases the smoke test needs', () => {
-  const vendors = new Set(collectionProducts(HANDLES.collection).map((item) => item.vendor));
-  assert.ok(vendors.size > 1, 'the collection has several vendors');
+  const total = collectionProducts(HANDLES.collection).length;
+  const bound = priceBound(HANDLES.collection);
+  const upTo = productsUpTo(HANDLES.collection, bound);
+  assert.ok(upTo.length > 0 && upTo.length < total, 'the price bound splits the collection');
+  assert.ok(
+    upTo.some((item) => item.variants.some((v) => Number(v.price) > bound)),
+    'a matching product also has a variant above the bound',
+  );
+  assert.ok(inStockProducts(HANDLES.collection).length > 0);
+  assert.deepEqual(Object.values(megaMenuPath()).map(Boolean), [true, true, true]);
 
   const { variants } = product(HANDLES.variantProduct);
   const [initial] = variants;

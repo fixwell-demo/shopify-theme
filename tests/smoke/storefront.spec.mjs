@@ -1,13 +1,25 @@
 // Runs against a real store, seeded from data/catalog.json. See README, "Deploy and smoke test".
 import { expect, test } from '@playwright/test';
-import { collection, collectionProducts, guide, HANDLES, money, product, SEARCH_TERM } from './catalog.mjs';
+import {
+  collection,
+  collectionProducts,
+  guide,
+  HANDLES,
+  inStockProducts,
+  megaMenuPath,
+  money,
+  priceBound,
+  product,
+  productsUpTo,
+  SEARCH_TERM,
+} from './catalog.mjs';
 import { ready, visit } from './helpers.mjs';
 
 test.skip(!process.env.SMOKE_BASE_URL, 'No store to test: set SMOKE_BASE_URL');
 
 const isPhone = () => test.info().project.name === 'phone';
 
-test('home: demo notice, noindex, hero, products and no sideways scroll', async ({ page }) => {
+test('home: demo notice, noindex, hero, products, menu and no sideways scroll', async ({ page }) => {
   await visit(page, '/');
 
   await expect(page.getByRole('note').filter({ hasText: 'Fictional company, demo data' })).toBeVisible();
@@ -17,35 +29,63 @@ test('home: demo notice, noindex, hero, products and no sideways scroll', async 
   await expect(page.locator('.product-card__link').first()).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(page.viewportSize().width);
+
+  const menu = megaMenuPath();
+  await ready(page, 'mega-menu');
+  if (isPhone()) {
+    await page.locator('[data-drawer-trigger]').click();
+    await expect(page.locator('[data-drawer-panel] summary').filter({ hasText: menu.top })).toBeVisible();
+  } else {
+    const nav = page.locator('.header__nav');
+    await nav.locator('summary').filter({ hasText: menu.top }).click();
+    await expect(nav.getByRole('link', { name: menu.child, exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: menu.grandchild, exact: true })).toBeVisible();
+  }
 });
 
-test('collection: a vendor filter narrows the grid and "Clear all" restores it', async ({ page }) => {
-  const products = collectionProducts(HANDLES.collection);
-  const vendor = products[0].vendor;
-  const matching = products.filter((item) => item.vendor === vendor).length;
-  expect(matching, 'the collection needs more than one vendor').toBeLessThan(products.length);
+test('collection: price and availability filters, and "Clear all"', async ({ page }) => {
+  const total = collectionProducts(HANDLES.collection).length;
+  const bound = priceBound(HANDLES.collection);
 
   await visit(page, `/collections/${HANDLES.collection}`);
   await ready(page, 'facet-filters');
   await expect(page.getByRole('heading', { level: 1, name: collection(HANDLES.collection).title })).toBeVisible();
   const cards = page.locator('[data-facets-region="grid"] .product-card');
-  await expect(cards).toHaveCount(products.length);
+  const chips = page.locator('.active-facets__chip');
+  await expect(cards).toHaveCount(total);
 
-  if (isPhone()) await page.getByRole('button', { name: 'Filter and sort' }).click();
-  // The parameter name is Shopify's; the group's label is set in the store's filter settings.
-  const group = page.locator('[data-facet="filter.p.vendor"]');
-  await group.locator('summary').click();
-  await group.getByRole('checkbox', { name: vendor }).check();
+  const params = () => new URL(page.url()).searchParams;
+  // On a phone the filters are in a dialog, which covers the chips and "Clear all".
+  const openFilters = async (name) => {
+    if (isPhone()) await page.getByRole('button', { name: 'Filter and sort' }).click();
+    const group = page.locator(`[data-facet="${name}"]`);
+    if ((await group.getAttribute('open')) === null) await group.locator('summary').click();
+    return group;
+  };
+  const closeFilters = async () => {
+    if (isPhone()) await page.getByRole('dialog').getByRole('button', { name: /^Show \d+ products?$/ }).click();
+  };
 
-  const vendorParams = () => new URL(page.url()).searchParams.getAll('filter.p.vendor');
-  await expect(cards).toHaveCount(matching);
-  await expect.poll(vendorParams).toEqual([vendor]);
-  expect(new URL(page.url()).searchParams.has('section_id')).toBe(false);
-  if (isPhone()) await page.getByRole('dialog').getByRole('button', { name: /^Show \d+ products?$/ }).click();
+  const price = await openFilters('filter.v.price');
+  await price.locator('input[name="filter.v.price.lte"]').fill(String(bound));
+  await expect(cards).toHaveCount(productsUpTo(HANDLES.collection, bound).length);
+  await expect.poll(() => Number(params().get('filter.v.price.lte'))).toBe(bound);
+  expect(params().has('section_id')).toBe(false);
+  await closeFilters();
+  await expect(chips).toHaveCount(1);
 
   await page.getByRole('link', { name: 'Clear all' }).click();
-  await expect(cards).toHaveCount(products.length);
-  await expect.poll(vendorParams).toEqual([]);
+  await expect(cards).toHaveCount(total);
+  await expect(chips).toHaveCount(0);
+  await expect.poll(() => params().has('filter.v.price.lte')).toBe(false);
+
+  const availability = await openFilters('filter.v.availability');
+  await availability.locator('input[name="filter.v.availability"][value="1"]').check();
+  await expect.poll(() => params().get('filter.v.availability')).toBe('1');
+  await closeFilters();
+  // The chip comes with the new grid, so the count below is not the unfiltered one.
+  await expect(chips).toHaveCount(1);
+  await expect(cards).toHaveCount(inStockProducts(HANDLES.collection).length);
 });
 
 test('product: choosing a variant updates price, SKU and address; sold out cannot be bought', async ({ page }) => {
@@ -65,20 +105,25 @@ test('product: choosing a variant updates price, SKU and address; sold out canno
       .getByRole('group', { name: new RegExp(`^${options[index].name}:`) })
       .locator('label', { hasText: value })
       .click();
-  const price = page.locator('[data-product-region="price"] .price__current');
-  const sku = page.locator('[data-product-region="sku"]');
+  // Picks only what differs from the current variant, one option at a time, and waits for each
+  // response: the next choice has to be made on the picker it brings back.
+  const select = async (from, to) => {
+    for (const [index, value] of to.options.entries()) {
+      if (value === from.options[index]) continue;
+      await choose(index, value);
+      await expect(page.getByRole('radio', { name: value })).toBeChecked();
+    }
+    await expect(page.locator('[data-product-region="sku"]')).toContainText(to.sku);
+    await expect(page.locator('[data-product-region="price"] .price__current')).toContainText(money(to.price));
+  };
+  const variantParam = () => new URL(page.url()).searchParams.get('variant');
 
-  await choose(0, other.options[0]);
-  await expect(price).toContainText(money(other.price));
-  await expect(sku).toContainText(other.sku);
-  await expect(page).toHaveURL(/[?&]variant=\d+/);
+  await select(initial, other);
+  await expect.poll(variantParam).toMatch(/^\d+$/);
+  const otherId = variantParam();
 
-  await choose(0, soldOut.options[0]);
-  // The second choice must be made on the picker the first one brought back.
-  await expect(page.getByRole('radio', { name: soldOut.options[0] })).toBeChecked();
-  await expect(sku).not.toContainText(other.sku);
-  await choose(1, soldOut.options[1]);
-  await expect(sku).toContainText(soldOut.sku);
+  await select(other, soldOut);
+  await expect.poll(variantParam).not.toBe(otherId);
   const button = page.locator('[data-product-region="buy-buttons"]').getByRole('button', { name: 'Sold out' });
   await expect(button).toBeDisabled();
 });

@@ -17,8 +17,8 @@ export default defineConfig({
     actionTimeout: 20_000,
     navigationTimeout: 45_000,
     screenshot: 'only-on-failure',
-    // A trace records the storefront password and its cookie, and CI publishes the report.
-    trace: process.env.CI ? 'off' : 'retain-on-failure',
+    // Never: a trace records the storefront password and its cookie, on disk and in the report.
+    trace: 'off',
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
