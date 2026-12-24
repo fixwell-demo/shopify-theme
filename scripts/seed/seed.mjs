@@ -5,7 +5,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadCatalog, validateCatalog } from './catalog.mjs';
-import { createAdminClient, fetchAccessToken } from './client.mjs';
+import { createAdminClient, createCliClient, fetchAccessToken } from './client.mjs';
 import * as ops from './operations.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -195,17 +195,25 @@ async function verifyImages(catalog, imageBase, fetch) {
   return hashes;
 }
 
-function assertEnv(env) {
+const CREDENTIALS = ['SHOPIFY_ADMIN_TOKEN', 'SHOPIFY_CLIENT_ID', 'SHOPIFY_CLIENT_SECRET'];
+
+/** One way in per run: --via-cli and credentials in the environment do not mix. */
+function assertEnv(env, viaCli) {
+  if (viaCli) {
+    const set = CREDENTIALS.filter((name) => env[name]);
+    if (set.length) throw new Error(`--via-cli uses the Shopify CLI's own authorisation: unset ${set.join(', ')}, or drop the flag`);
+  }
   const missing = [];
   if (!env.SHOPIFY_FLAG_STORE) missing.push('SHOPIFY_FLAG_STORE');
-  if (!env.SHOPIFY_ADMIN_TOKEN && !(env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET)) {
-    missing.push('SHOPIFY_ADMIN_TOKEN (or SHOPIFY_CLIENT_ID with SHOPIFY_CLIENT_SECRET)');
+  if (!viaCli && !env.SHOPIFY_ADMIN_TOKEN && !(env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET)) {
+    missing.push('SHOPIFY_ADMIN_TOKEN (or SHOPIFY_CLIENT_ID with SHOPIFY_CLIENT_SECRET, or pass --via-cli)');
   }
   if (missing.length) throw new Error(`Missing environment variable: ${missing.join(', ')}`);
 }
 
-async function connect(env, fetch) {
+async function connect(env, { viaCli, fetch, run }) {
   const store = env.SHOPIFY_FLAG_STORE;
+  if (viaCli) return createCliClient({ store, apiVersion: ops.API_VERSION, run });
   const useCredentials = !env.SHOPIFY_ADMIN_TOKEN;
   const token = useCredentials
     ? await fetchAccessToken({ store, clientId: env.SHOPIFY_CLIENT_ID, clientSecret: env.SHOPIFY_CLIENT_SECRET, fetch })
@@ -216,11 +224,11 @@ async function connect(env, fetch) {
 const loadRepoCatalog = () => loadCatalog(fileURLToPath(new URL('data/catalog.json', ROOT)));
 
 /** Returns the exit code. */
-export async function main(argv, env, { fetch = globalThis.fetch, log = console.log, error = console.error, load = loadRepoCatalog } = {}) {
+export async function main(argv, env, { fetch = globalThis.fetch, log = console.log, error = console.error, load = loadRepoCatalog, run } = {}) {
   try {
     const { values } = parseArgs({
       args: argv,
-      options: { apply: { type: 'boolean' }, prune: { type: 'boolean' }, 'image-base': { type: 'string' } },
+      options: { apply: { type: 'boolean' }, prune: { type: 'boolean' }, 'via-cli': { type: 'boolean' }, 'image-base': { type: 'string' } },
     });
     const catalog = load();
     assertValid(catalog);
@@ -233,9 +241,10 @@ export async function main(argv, env, { fetch = globalThis.fetch, log = console.
     }
     const base = values['image-base'] || env.SEED_IMAGE_BASE || DEFAULT_IMAGE_BASE;
     const imageBase = base.endsWith('/') ? base : `${base}/`;
-    assertEnv(env);
+    const viaCli = values['via-cli'];
+    assertEnv(env, viaCli);
     const imageHashes = await verifyImages(catalog, imageBase, fetch);
-    await runSeed({ catalog, client: await connect(env, fetch), prune: values.prune, log, imageBase, imageHashes });
+    await runSeed({ catalog, client: await connect(env, { viaCli, fetch, run }), prune: values.prune, log, imageBase, imageHashes });
     log(`Done: ${summary}.`);
     return 0;
   } catch (failure) {

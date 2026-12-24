@@ -32,13 +32,17 @@ links and form posts when JavaScript is off.
 
 | Feature | Status |
 |---|---|
-| Custom Online Store 2.0 theme in Liquid | planned |
-| Mega menu section driven by navigation and blocks | planned |
-| Custom product page with variants, specifications and reviews slot | planned |
-| Metafields and metaobjects rendered in the theme | planned |
+| Custom Online Store 2.0 theme in Liquid | live |
+| Mega menu section driven by navigation and blocks | live |
+| Custom product page with variants, specifications and reviews slot | live |
+| Metafields and metaobjects rendered in the theme | live |
 
 `showcase.yml` lists each feature with its live address, how to try it, and where
 its source and tests are.
+
+The demo runs on a Shopify development store, `https://fixwell-demo.myshopify.com`.
+Development stores are always behind a storefront password, which is not kept in this
+repository.
 
 ## Layout
 
@@ -88,8 +92,12 @@ npm run seed -- --apply --prune   # also deletes products, collections, guides, 
 npm run images                    # regenerates the product tiles in data/images
 ```
 
-`--apply` needs an Admin API token, or the client ID and secret of an app, in the
-environment; `.env.example` lists the variables and the scopes. Every operation is
+For a run from your own machine, add `--via-cli` to `--apply`: operations then go through
+`shopify store execute` with the authorisation saved by `npx shopify store auth`, so only
+`SHOPIFY_FLAG_STORE` is needed (leave the token and client variables unset).
+
+Without it, `--apply` needs an Admin API token, or the client ID and secret of an app, in
+the environment; `.env.example` lists the variables and the scopes. Every operation is
 create-or-update by handle, so running it again converges on the catalogue. A scheduled
 workflow runs it nightly once a store is configured.
 
@@ -115,8 +123,8 @@ workflow runs it nightly once a store is configured.
   `data-` hook that its Liquid source does not have. These tests do not render Liquid; that
   is what the smoke test against a store is for.
 - **Smoke test** (`tests/smoke`, Playwright, desktop and 375 px phone): home page, collection
-  filter, variant change, add to cart, search and fitting guide on a real store, with names and
-  prices taken from the catalogue. It only runs once a store is configured; until then every
+  filters, menu, variant change, add to cart, search and fitting guide on a real store, with names
+  and prices taken from the catalogue. It only runs once a store is configured; until then every
   test is skipped.
 - CI runs everything but the smoke test, plus `npm audit`, on every pull request.
 
@@ -139,8 +147,6 @@ export SMOKE_BASE_URL=https://your-store.myshopify.com
 export STOREFRONT_PASSWORD=...
 npm run test:smoke
 ```
-
-The collection test also needs the vendor filter turned on in the store's storefront filters.
 
 ## Configuration
 

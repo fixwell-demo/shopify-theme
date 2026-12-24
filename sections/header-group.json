@@ -13,6 +13,32 @@
   "sections": {
     "header": {
       "type": "header",
+      "blocks": {
+        "promo-plumbing": {
+          "type": "promo",
+          "settings": {
+            "menu_item": "Plumbing",
+            "heading": "Changing a tap valve?",
+            "text": "Six steps, three tools and about half an hour.",
+            "link": "/pages/guides/replace-a-tap-valve",
+            "link_label": "Read the fitting guide"
+          }
+        },
+        "promo-electrical": {
+          "type": "promo",
+          "settings": {
+            "menu_item": "Electrical",
+            "heading": "Blown plug fuse?",
+            "text": "How to replace it safely and pick the right rating.",
+            "link": "/pages/guides/replace-a-ceramic-fuse",
+            "link_label": "Read the fitting guide"
+          }
+        }
+      },
+      "block_order": [
+        "promo-plumbing",
+        "promo-electrical"
+      ],
       "settings": {}
     }
   },
