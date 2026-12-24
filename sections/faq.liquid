@@ -1,0 +1,124 @@
+{%- liquid
+  assign topic = section.settings.topic
+  assign separator = '<!--faq-->'
+-%}
+
+{%- comment -%}
+  Entries are ordered by prefixing each with a fixed-width position and sorting the strings:
+  `sort` cannot reach a metaobject field. A loop over `values` stops at 50 entries, which is
+  plenty for an FAQ. The separator cannot occur inside an entry because the text is escaped.
+{%- endcomment -%}
+{%- capture entries -%}
+  {%- for faq in metaobjects.faq_item.values -%}
+    {%- if topic == 'all' or faq.topic.value == topic -%}
+      {{- faq.position.value | default: 999999 | plus: 1000000 -}}
+      <details class="faq__item">
+        <summary class="faq__question">
+          <span>{{ faq.question.value | escape }}</span>
+          {%- render 'icon', name: 'chevron-down' -%}
+        </summary>
+        <p class="faq__answer">{{ faq.answer.value | escape | newline_to_br }}</p>
+      </details>
+      {{- separator -}}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- assign sorted = entries | split: separator | sort -%}
+
+{%- if sorted.size > 0 or request.design_mode -%}
+  <div class="faq">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="faq__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- for entry in sorted -%}
+      {%- comment -%} Drops the 7-digit sort prefix. {%- endcomment -%}
+      {%- assign item = entry | slice: 7, 100000 -%}
+      {%- if forloop.first and section.settings.open_first -%}
+        {%- assign item = item | replace_first: '<details', '<details open' -%}
+      {%- endif -%}
+      {{ item }}
+    {%- else -%}
+      <p>{{ 'guides.faq_empty' | t }}</p>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .faq {
+    width: 100%;
+    max-width: 45rem;
+    padding-block: var(--space-8);
+    overflow-wrap: anywhere;
+  }
+
+  .faq__heading {
+    margin-block-end: var(--space-4);
+  }
+
+  .faq__item {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding-block: var(--space-3);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .faq__question svg {
+    flex-shrink: 0;
+  }
+
+  .faq__item[open] .faq__question svg {
+    rotate: 180deg;
+  }
+
+  .faq__answer {
+    padding-block-end: var(--space-4);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:guides.schema.faq_name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Common questions"
+    },
+    {
+      "type": "select",
+      "id": "topic",
+      "label": "t:guides.schema.topic",
+      "default": "all",
+      "options": [
+        { "value": "all", "label": "t:guides.schema.topics.all" },
+        { "value": "ordering", "label": "t:guides.schema.topics.ordering" },
+        { "value": "delivery", "label": "t:guides.schema.topics.delivery" },
+        { "value": "returns", "label": "t:guides.schema.topics.returns" },
+        { "value": "fitting", "label": "t:guides.schema.topics.fitting" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "t:guides.schema.open_first",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:guides.schema.faq_name"
+    }
+  ]
+}
+{% endschema %}

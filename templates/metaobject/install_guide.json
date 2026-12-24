@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "install-guide",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

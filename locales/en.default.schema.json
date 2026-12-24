@@ -137,5 +137,25 @@
   "search": {
     "predictive_name": "Predictive search",
     "products_per_page": "Results per page"
+  },
+  "guides": {
+    "schema": {
+      "block_name": "Install guide",
+      "page_name": "Install guide page",
+      "show_steps": "List the steps",
+      "collapsed": "Keep the steps collapsed",
+      "collection": "Parts collection",
+      "collection_info": "Products in this collection that reference the guide are listed. All products when empty.",
+      "faq_name": "FAQ",
+      "topic": "Topic",
+      "topics": {
+        "all": "All topics",
+        "ordering": "Ordering",
+        "delivery": "Delivery",
+        "returns": "Returns",
+        "fitting": "Fitting"
+      },
+      "open_first": "Open the first question"
+    }
   }
 }

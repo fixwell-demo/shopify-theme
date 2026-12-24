@@ -139,6 +139,28 @@
             {%- render 'product-specifications', product: product, variant: variant, heading: block.settings.heading -%}
           </div>
 
+        {%- when 'install_guide' -%}
+          {%- assign guide = product.metafields.specs.install_guide.value -%}
+          {%- if guide != blank -%}
+            <div class="product__guide" {{ block.shopify_attributes }}>
+              {%- liquid
+                assign guide_level = 2
+                if block.settings.heading != blank
+                  assign guide_level = 3
+                endif
+              -%}
+              {%- if block.settings.heading != blank -%}
+                <h2 class="product__guide-heading">{{ block.settings.heading | escape }}</h2>
+              {%- endif -%}
+              {%- render 'install-guide',
+                guide: guide,
+                level: guide_level,
+                show_steps: block.settings.show_steps,
+                collapsed: block.settings.collapsed
+              -%}
+            </div>
+          {%- endif -%}
+
         {%- when 'text' -%}
           <div class="product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
       {%- endcase -%}
@@ -180,6 +202,24 @@
 
   .product__price {
     font-size: var(--text-lg);
+  }
+
+  .product__guide {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .product__guide-heading {
+    font-size: var(--text-lg);
+  }
+
+  .product__guide .install-guide__title {
+    font-size: var(--text-base);
+  }
+
+  .product__guide .install-guide__subheading {
+    font-size: var(--text-base);
   }
 
   .product__form {
@@ -261,6 +301,31 @@
           "id": "heading",
           "label": "t:product.settings.heading",
           "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "install_guide",
+      "name": "t:guides.schema.block_name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:product.settings.heading",
+          "default": "Fitting guide"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_steps",
+          "label": "t:guides.schema.show_steps",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "collapsed",
+          "label": "t:guides.schema.collapsed",
+          "default": false
         }
       ]
     },
