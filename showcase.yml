@@ -1,0 +1,35 @@
+# Read by the hub: one entry per feature this project demonstrates.
+project: shopify-theme
+entries:
+  - skill: shopify-liquid-theme
+    title: Custom Online Store 2.0 theme in Liquid
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: shopify-mega-menu
+    title: Mega menu section driven by navigation and blocks
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: shopify-product-page
+    title: Custom product page with variants, specifications and reviews slot
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: shopify-metafields
+    title: Metafields and metaobjects rendered in the theme
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
